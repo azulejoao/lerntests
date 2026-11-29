@@ -15,7 +15,7 @@ const store = {
 const KEY = "quiz:" + T.key;
 // English interface for bilingual subjects (BiLi) and English tests: set ui: "en" in window.TEST.
 const EN = {
-  check: "Check", next: "Next", hint: "Hint", skip: "I don't know", pad: "Write or draw here · Apple Pencil / finger", clear: "Erase page", undo: "Undo", printBlank: "Print blank test", printKey: "Print answer key", printWork: "Print my work", selfYes: "My answer fits", selfNo: "Practise again",
+  check: "Check", next: "Next", hint: "Hint", skip: "I don't know", pad: "Write or draw here · Apple Pencil / finger", clear: "Erase page", undo: "Undo", printBlank: "Blank test (PDF)", printKey: "Answer key (PDF)", printWork: "Print my work", selfYes: "My answer fits", selfNo: "Practise again",
   points: "points", right: "Correct!", wrong: "Not quite.", again: "Not right yet. Try again.",
   againHint: "Not right yet. Look at the hint and try again.",
   tableAgain: "The red fields are not right yet. Correct them.",
@@ -30,7 +30,7 @@ const EN = {
   grades: ["Excellent!", "Very good!", "Well done!", "Keep practising, you can do it!", "Practice makes perfect. Try again with hints!"]
 };
 const L = Object.assign({
-  check: "Prüfen", next: "Weiter", hint: "Tipp", skip: "Weiß ich nicht", pad: "Direkt hier schreiben oder zeichnen · Apple Pencil / Finger", clear: "Seite leeren", undo: "Rückgängig", printBlank: "Leeren Test drucken", printKey: "Lösungsblatt drucken", printWork: "Meine Antworten drucken", selfYes: "Meine Antwort passt", selfNo: "Noch üben",
+  check: "Prüfen", next: "Weiter", hint: "Tipp", skip: "Weiß ich nicht", pad: "Direkt hier schreiben oder zeichnen · Apple Pencil / Finger", clear: "Seite leeren", undo: "Rückgängig", printBlank: "Leerer Test (PDF)", printKey: "Lösungsblatt (PDF)", printWork: "Meine Antworten drucken", selfYes: "Meine Antwort passt", selfNo: "Noch üben",
   points: "Punkte", right: "Richtig!", wrong: "Leider falsch.", again: "Noch nicht richtig. Versuch es nochmal.",
   againHint: "Noch nicht richtig. Schau dir den Tipp an und versuch es nochmal.",
   tableAgain: "Die roten Felder stimmen noch nicht. Verbessere sie.",
@@ -182,7 +182,7 @@ app.innerHTML =
   '<button class="btn primary" id="checkBtn">' + esc(L.check) + '</button><button class="btn primary" id="nextBtn" hidden>' + esc(L.next) + "</button></div>" +
   "</div></article>" +
   '<article class="card" id="endcard" hidden><div class="body end" id="endbody"></div></article>' +
-  '<div class="print-tools"><span>' + (T.ui === "en" ? "Print or save as PDF" : "Drucken oder als PDF sichern") + '</span><label class="print-select">' + (T.ui === "en" ? "Section" : "Bereich") + ': <select id="printPart"></select></label><div><button class="btn" id="printBlank">' + esc(L.printBlank) + '</button><button class="btn" id="printKey">' + esc(L.printKey) + '</button><button class="btn" id="printWork">' + esc(L.printWork) + '</button></div></div>' +
+  '<div class="print-tools"><span>' + (T.ui === "en" ? "Print or save as PDF" : "Drucken oder als PDF sichern") + '</span><label class="print-select">' + (T.ui === "en" ? "Section" : "Bereich") + ': <select id="printPart"></select></label><div><button class="btn" id="printBlank">' + esc(L.printBlank) + '</button><button class="btn" id="printKey">' + esc(L.printKey) + '</button><button class="btn" id="printWork">' + esc(L.printWork) + '</button></div><p id="printNote" role="status" hidden></p></div>' +
   '<div><button class="btn ghost" id="restart">' + esc(L.restart) + "</button></div>";
 const printSheet = document.createElement("section"); printSheet.id = "printSheet"; document.body.appendChild(printSheet);
 
@@ -239,11 +239,12 @@ function rwStep(step, n) {
 function rwCard(m) {
   return '<div class="rw-card"><div><b>🔎 Daran erkennst du es</b><span>' + m.see + "</span></div><div><b>🧮 So rechnest du immer</b><span>" + m.how + "</span></div></div>";
 }
-function solveHTML(q, all) {
+function solveHTML(q, all, seen) {
   const so = q.solve; if (!so) return "";
   const m = (T.muster || {})[so.m];
   let h = '<section class="rw' + (all || so.steps.length < 2 ? " rw-all" : "") + '" aria-label="Rechenweg">';
-  if (m) h += '<h3>Aufgabentyp: ' + m.name + "</h3>" + rwCard(m);
+  const again = seen && seen.has(so.m); if (seen) seen.add(so.m);   // print: the pattern card only the first time
+  if (m) h += '<h3>Aufgabentyp: ' + m.name + "</h3>" + (again ? "" : rwCard(m));
   h += '<h3>📝 Rechenweg Schritt für Schritt</h3><ol class="rw-paper">' + so.steps.map((x, i) => rwStep(x, i + 1)).join("") + "</ol>";
   if (!all && so.steps.length > 1) h += '<div class="rw-actions"><button type="button" class="btn primary" data-rw="next">Nächster Schritt ▶</button><button type="button" class="btn ghost" data-rw="all">Alle Schritte zeigen</button></div>';
   h += '<div class="rw-end">' + (so.trick ? '<p class="rw-trick"><b>⚡ Schnell-Trick:</b> ' + so.trick + "</p>" : "") + (so.probe ? '<p class="rw-probe"><b>✅ Probe:</b> ' + so.probe + "</p>" : "") + "</div>";
@@ -622,7 +623,9 @@ function printTest(mode) {
   const ink = inkData(), drafts = store.get(KEY + ":drafts", {}), key = mode === "key", worked = mode === "work";
   const part = $("#printPart").value;
   const items = QS.map((q,i) => [q,i]).filter(([q]) => !part || q.part === part);
-  const title = key ? L.printKey : worked ? L.printWork : L.printBlank;
+  const en = T.ui === "en";
+  const title = key ? (en ? "Answer key" : "Lösungsblatt") : worked ? (en ? "My work" : "Meine Antworten") : (en ? "Blank test" : "Leerer Test");
+  const seen = new Set();
   let h = '<div class="sheet-head"><span class="sheet-kicker">' + esc(T.subject || T.eyebrow || "Lerntests") + '</span><h1>' + esc(T.title) + (part ? ' · ' + esc(part) : '') + '</h1><p>' + esc(title) + ' · ' + items.length + ' ' + (T.ui === "en" ? "questions" : "Aufgaben") + '</p>' +
     (key ? "" : '<div class="sheet-name">' + (T.ui === "en" ? "Name" : "Name") + ': ___________________________ &nbsp; ' + (T.ui === "en" ? "Date" : "Datum") + ': _____________</div>') + '</div>';
   items.forEach(([q, i], number) => {
@@ -634,16 +637,53 @@ function printTest(mode) {
     const writing = !key ? '<div class="sheet-space ' + grid + '" style="height:' + (q.printHeight || (grid === "grid" ? 115 : q.type === "open" ? 125 : 62)) + 'px">' + (worked ? inkSVG(ink[i]) : "") + '</div>' : "";
     const typed = worked && drafts[i] ? '<p class="sheet-typed">' + esc(drafts[i]) + '</p>' : "";
     h += '<article class="sheet-question"><h2>' + (number + 1) + '. ' + q.prompt + '</h2>' + (q.sub ? '<p>' + q.sub + '</p>' : "") + fig + choices + typed + writing +
-      (key ? '<div class="sheet-solution"><b>' + esc(L.solution) + ':</b> ' + printAnswer(q) + (q.explain && q.type !== "open" ? '<div class="sheet-explain">' + q.explain + '</div>' : "") + solveHTML(q, true) + '</div>' : "") + '</article>';
+      (key ? '<div class="sheet-solution"><b>' + esc(L.solution) + ':</b> ' + printAnswer(q) + (q.explain && q.type !== "open" ? '<div class="sheet-explain">' + q.explain + '</div>' : "") + solveHTML(q, true, seen) + '</div>' : "") + '</article>';
   });
   printSheet.innerHTML = h;
   document.body.classList.add("printing-test");
   requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
 }
 window.addEventListener("afterprint", () => document.body.classList.remove("printing-test"));
-$("#printBlank").onclick = () => printTest("blank");
-$("#printKey").onclick = () => printTest("key");
-$("#printWork").onclick = () => printTest("work");
+
+// Ready-made PDFs (built by pdfs.mjs). window.print() can do nothing in a home screen app, so online the
+// solution sheet and the blank test are shared (iPhone, iPad: share sheet with Print / Save to Files) or downloaded.
+// The files are fetched in advance because sharing is only allowed directly after the tap.
+const pdfFiles = new Map(), PDF_KIND = { key: "loesungen", blank: "test" };
+const pdfURL = mode => "../../pdf/" + decodeURIComponent(location.pathname.split("/").pop()).replace(/\.html$/, "") + "-" + PDF_KIND[mode] + ($("#printPart").selectedIndex > 0 ? "-" + $("#printPart").selectedIndex : "") + ".pdf";
+function loadPDFs() {
+  if (!/^https?:$/.test(location.protocol) || !QS.length) return;
+  Object.keys(PDF_KIND).forEach(mode => {
+    const url = pdfURL(mode), part = $("#printPart").value;
+    if (pdfFiles.has(url)) return;
+    fetch(url).then(r => r.ok && /pdf/.test(r.headers.get("Content-Type") || "") ? r.blob() : null).then(b => {
+      if (b) pdfFiles.set(url, new File([b], (T.title + (part ? " - " + part : "") + " - " + (mode === "key" ? (T.ui === "en" ? "Answer key" : "Lösungen") : (T.ui === "en" ? "Blank test" : "Test"))).replace(/[\/:*?"<>|]+/g, " ").replace(/\s+/g, " ") + ".pdf", { type: "application/pdf" }));
+    }).catch(() => {});
+  });
+}
+function savePDF(file) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+function output(mode) {
+  const file = PDF_KIND[mode] && pdfFiles.get(pdfURL(mode));
+  const note = $("#printNote"); note.hidden = true;
+  if (file) {
+    if (matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [file] }))
+      navigator.share({ files: [file] }).catch(e => { if (e.name !== "AbortError") savePDF(file); });
+    else savePDF(file);
+    return;
+  }
+  if (navigator.standalone) {   // iPhone / iPad home screen app: printing the page is not possible there
+    note.textContent = T.ui === "en" ? "Printing this page does not work in the home screen app. Open the test in Safari and print there." : "Diese Seite lässt sich in der Home-Bildschirm-App nicht drucken. Öffne den Test in Safari und drucke dort.";
+    note.hidden = false; return;
+  }
+  printTest(mode);
+}
+$("#printBlank").onclick = () => output("blank");
+$("#printKey").onclick = () => output("key");
+$("#printWork").onclick = () => output("work");
+$("#printPart").addEventListener("change", loadPDFs);
+loadPDFs();
 
 // ---------- speech ----------
 function say(text) {

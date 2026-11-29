@@ -257,4 +257,21 @@ ul.miss{margin:0;padding-left:18px}
 .rw-sheet{display:flex;flex-direction:column;gap:6px;border-top:2px solid var(--line);padding-top:8px}
 .rw-sheet h4{margin:0;font:700 16px/1.3 var(--f-display)}
 .rw-sheet .rw{margin-top:0}
+/* compact worked solutions on paper */
+@media print{
+  .sheet-solution .rw{gap:1.5mm;margin-top:2mm}
+  .sheet-solution .rw h3{font-size:9.5pt;margin:0}
+  .sheet-solution .rw-card{font-size:8.5pt;gap:1mm;padding:1.5mm 3mm}
+  .sheet-solution .rw-card>div>b:first-child{font-size:8.5pt}
+  .sheet-solution .rw-paper{--k:14px;padding:2mm;gap:1.5mm}
+  .sheet-solution .rw-step{gap:2mm}
+  .sheet-solution .rw-n{min-width:17px;height:17px;font:700 8pt/17px Arial,sans-serif}
+  .sheet-solution .rw-body{gap:1mm}
+  .sheet-solution .rw-body p{font-size:9pt;margin:0}
+  .sheet-solution .rw-calc{font-size:11pt;line-height:1.5}
+  .sheet-solution .rw-ds,.sheet-solution .rw-pic{max-width:52mm}
+  .sheet-solution .rw-end{gap:1mm}
+  .sheet-solution .rw-end p{font-size:8.5pt;padding:1.2mm 3mm}
+}
 @media print{.rw-actions{display:none}.rw-step{display:flex}.rw-end{display:flex}.rw-paper{break-inside:auto}.rw-step{break-inside:avoid}}
+#printNote{margin:0;font-size:13.5px;font-weight:700}
