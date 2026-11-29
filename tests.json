@@ -1,6 +1,6 @@
 {
- "version": "57ce9bbedc",
- "built": "28.11.2026 07:35",
+ "version": "5f179af0f9",
+ "built": "29.11.2026 14:09",
  "tests": [
   {
    "path": "tests/kl7/biologie-wirbellose.html",
@@ -57,6 +57,14 @@
    "subject": "Mathe",
    "desc": "Prozentwert, Prozentsatz, Grundwert, prozentuale Veränderungen, Zinsen · nach „Ich kann …“-Bogen · 51 Aufgaben",
    "order": 30
+  },
+  {
+   "path": "tests/kl7/presentation-cumulonimbus.html",
+   "title": "Cumulonimbus",
+   "area": "kl7",
+   "subject": "Presentations",
+   "desc": "How to give a great 60-minute free talk, all about thunder clouds, a model talk and a self-test",
+   "order": 200
   }
  ]
 }

@@ -205,3 +205,14 @@ ul.miss{margin:0;padding-left:18px}
 .qtable.checklist th, .qtable.checklist td { white-space: normal; padding: 8px 6px; text-align: center; vertical-align: middle; }
 .qtable.checklist th:first-child, .qtable.checklist td:first-child { text-align: left; width: 100%; min-width: 0; }
 .qtable.checklist td:nth-child(2), .qtable.checklist td:nth-child(3) { white-space: nowrap; }
+
+/* Learn part with groups and talk guide boxes (presentations) */
+.learn-group{margin:14px 0 0;font-family:var(--f-display);font-size:21px;border-bottom:3px solid var(--signal);padding-bottom:4px}
+.learn-img{display:block;width:100%;max-width:560px;height:auto;margin:6px auto}
+.learn-sec .body ul,.learn-sec .body ol{margin:0;padding-left:22px;line-height:1.5}
+.learn-sec .body li{margin:3px 0}
+.talk-box{border-left:5px solid var(--sign);border-radius:8px;padding:9px 12px;background:var(--bg);font-size:14.5px;line-height:1.45}
+.talk-box.move{border-left-color:#e4772e}.talk-box.ask{border-left-color:#2e9e57}.talk-box.pause{border-left-color:#8a63d2}.talk-box.voice{border-left-color:#c2417a}.talk-box.why{border-left-color:#d9a400}
+.talk-time{font-weight:700;color:var(--muted)}
+.qtable.talk-table{width:100%}
+.qtable.talk-table th,.qtable.talk-table td{white-space:normal;text-align:left;vertical-align:top;padding:7px 8px;font-size:14.5px;line-height:1.4;overflow-wrap:break-word}

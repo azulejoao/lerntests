@@ -197,6 +197,7 @@ function learnHTML() {
   const top = '<div class="learn-bar"><button class="btn primary" data-go="test">' + esc(L.learnGo) + ' →</button><button class="btn ghost" id="hideTr" aria-pressed="false">' + esc(L.hideTr) + "</button></div>";
   let h = '<span class="eyebrow">' + esc(L.learnEyebrow) + "</span>" + top;
   T.learn.forEach((s, i) => {
+    if (s.group && s.group !== (T.learn[i - 1] || {}).group) h += '<h2 class="learn-group">' + esc(s.group) + "</h2>";
     h += '<details class="card learn-sec"' + (i === 0 ? " open" : "") + '><summary><span class="ln">' + (i + 1) + "</span>" + esc(s.title) + '</summary><div class="body">';
     if (s.intro) h += "<p>" + s.intro + "</p>";
     if (s.checklist && T.checklist) h += checklistHTML(false);
@@ -216,6 +217,7 @@ function showLearn(on) {
 }
 if (T.learn && T.learn.length) {
   learnBox.innerHTML = learnHTML();
+  if (!learnBox.querySelector(".tr")) { const hb0 = learnBox.querySelector("#hideTr"); if (hb0) hb0.remove(); }   // nothing to cover
   const back = document.createElement("button"); back.className = "btn ghost"; back.textContent = "← " + L.learnBack;
   back.addEventListener("click", () => showLearn(true)); $("#restart").before(back); $("#restart").parentElement.style.cssText = "display:flex;gap:8px;flex-wrap:wrap";
   learnBox.addEventListener("click", e => {
