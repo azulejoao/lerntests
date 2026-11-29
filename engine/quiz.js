@@ -199,6 +199,7 @@ function learnHTML() {
   T.learn.forEach((s, i) => {
     if (s.group && s.group !== (T.learn[i - 1] || {}).group) h += '<h2 class="learn-group">' + esc(s.group) + "</h2>";
     h += '<details class="card learn-sec"' + (i === 0 ? " open" : "") + '><summary><span class="ln">' + (i + 1) + "</span>" + esc(s.title) + '</summary><div class="body">';
+    if (s.audio) h += '<div class="learn-audio"><span>🎧 ' + (T.ui === "en" ? "Listen to this part" : "Diesen Teil anhören") + '</span><audio controls preload="none" src="' + esc(s.audio) + '"></audio></div>';
     if (s.intro) h += "<p>" + s.intro + "</p>";
     if (s.checklist && T.checklist) h += checklistHTML(false);
     if (s.words && s.words.length) h += "<h3>" + esc(L.words) + "</h3>" + lrows(s.words);
@@ -217,6 +218,7 @@ function showLearn(on) {
 }
 if (T.learn && T.learn.length) {
   learnBox.innerHTML = learnHTML();
+  learnBox.addEventListener("play", e => learnBox.querySelectorAll("audio").forEach(a => { if (a !== e.target) a.pause(); }), true);   // one recording at a time
   if (!learnBox.querySelector(".tr")) { const hb0 = learnBox.querySelector("#hideTr"); if (hb0) hb0.remove(); }   // nothing to cover
   const back = document.createElement("button"); back.className = "btn ghost"; back.textContent = "← " + L.learnBack;
   back.addEventListener("click", () => showLearn(true)); $("#restart").before(back); $("#restart").parentElement.style.cssText = "display:flex;gap:8px;flex-wrap:wrap";

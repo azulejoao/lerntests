@@ -216,3 +216,7 @@ ul.miss{margin:0;padding-left:18px}
 .talk-time{font-weight:700;color:var(--muted)}
 .qtable.talk-table{width:100%}
 .qtable.talk-table th,.qtable.talk-table td{white-space:normal;text-align:left;vertical-align:top;padding:7px 8px;font-size:14.5px;line-height:1.4;overflow-wrap:break-word}
+
+/* recording of a learn section */
+.learn-audio{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14px}
+.learn-audio audio{width:100%}
