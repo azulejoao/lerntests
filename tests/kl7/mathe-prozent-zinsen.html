@@ -869,6 +869,78 @@ window.TEST = {
   ]
 };
 </script>
+<script id="rechenwege">
+// Rechenwege: Muster (Aufgabentypen) und Lösung Schritt für Schritt je Aufgabe (Index = Reihenfolge der Fragen)
+(function () {
+window.TEST.muster = {
+  begriff: { name: "Was ist G, W und p %?", see: "Du sollst sagen, welche Zahl was ist.", how: "<b>G</b> = das Ganze (100 %), steht oft nach <b>„von“</b>. <b>W</b> = der Teil. <b>p %</b> = die Zahl mit <b>%</b>.", ex: ["20 % von 50 € sind 10 € → G = 50 €, p % = 20 %, W = 10 €"] },
+  pw: { name: "P1 · Prozentwert W gesucht", see: "„Berechne <b>15 % von</b> 80 €.“ Du kennst das Ganze und die Prozentzahl.", how: "<b>Dreisatz über 1 %:</b> G : 100 · p. Formel: <b>W = G · p : 100</b>.", ex: { t: "20 % von 50 €:", d: { head: ["Prozent", "Wert"], rows: [["100 %", "50 €"], ["1 %", "0,50 €"], ["20 %", "10 €"]], ops: [":100", "·20"] } } },
+  ps: { name: "P2 · Prozentsatz p % gesucht", see: "„<b>Wie viel Prozent</b> sind 18 von 60?“", how: "<b>Teil : Ganzes · 100.</b> Formel: <b>p = W · 100 : G</b>. Beide in derselben Einheit!", ex: ["18 von 60:", "18 · 100 : 60 = 30 %"] },
+  gw: { name: "P3 · Grundwert G gesucht (das Ganze)", see: "„<b>30 % sind</b> 12. Wie viele sind es insgesamt?“", how: "<b>Dreisatz:</b> durch p auf 1 %, dann <b>mal 100</b>. Formel: <b>G = W · 100 : p</b>.", ex: { t: "30 % sind 12:", d: { head: ["Prozent", "Wert"], rows: [["30 %", "12"], ["1 %", "0,4"], ["100 %", "40"]], ops: [":30", "·100"] } } },
+  neu: { name: "P4 · Neuer Wert nach Erhöhung oder Senkung", see: "Ein alter Wert und „<b>um … % teurer / billiger</b>“ oder Mehrwertsteuer kommt dazu.", how: "<b>Faktor-Methode:</b> teurer → <b>(100 + p) : 100</b>, billiger → <b>(100 − p) : 100</b>. Neu = alt · Faktor.", ex: ["80 € werden 15 % billiger:", "80 · 0,85 = 68 €"] },
+  um: { name: "P5 · Um oder auf wie viel Prozent?", see: "Alter <b>und</b> neuer Wert sind bekannt. Gefragt ist „<b>um</b> / <b>auf</b> wie viel Prozent?“.", how: "1. <b>neu : alt · 100</b> = „<b>auf</b> … %“. 2. Der Abstand zu 100 % = „<b>um</b> … %“. Der <b>alte</b> Wert ist immer 100 %.", ex: ["Von 40 € auf 50 €:", ["50 : 40 · 100 = 125 %", "125 % − 100 % = 25 %"]] },
+  alt: { name: "P6 · Alter Wert nach einer Veränderung", see: "Du kennst den <b>neuen</b> Wert („nach 20 % Rabatt“, „mit Mehrwertsteuer“) und suchst den <b>alten</b>.", how: "Zuerst: Wie viel <b>Prozent</b> ist der neue Wert? (100 + p oder 100 − p). Dann Dreisatz: <b>: diese Zahl, · 100</b>. <b>Nie</b> einfach p % vom neuen Wert rechnen!", ex: { t: "Nach 20 % Rabatt noch 60 €:", d: { head: ["Prozent", "Wert"], rows: [["80 %", "60 €"], ["1 %", "0,75 €"], ["100 %", "75 €"]], ops: [":80", "·100"] } } },
+  zins: { name: "P7 · Zinsen (Sparbuch)", see: "Wörter: <b>Sparbuch, Zinsen, Zinssatz</b>.", how: "Das ist ganz normale Prozentrechnung: <b>Geld am Anfang = G</b>, <b>Zinssatz = p %</b>, <b>Zinsen = W</b>. Überlege nur: Welche Zahl fehlt?" }
+};
+const D = (rows, ops, a, b) => ({ d: { head: [a || "Prozent", b || "Wert"], rows, ops } });
+const L = (i, m, steps, trick, probe) => { window.TEST.questions[i].solve = { m, steps, trick, probe }; };
+const G = "Schreib auf: Was kennst du, was suchst du?";
+L(0,"begriff",["Such das <b>Ganze</b>: Es sind alle Kinder, von denen die Rede ist: <b>250</b>.","Die Zahl mit % ist der Prozentsatz: <b>40 %</b>.",{t:"Der Teil, der mit dem Fahrrad kommt, ist der Prozentwert: <b>100</b>.",bar:[40,"G = 250 Kinder = 100 %","W = 100 Kinder = 40 %"]}],"Nach dem Wort <b>„von“</b> steht fast immer der Grundwert.");
+L(1,"pw",["Gegeben: G = 80 €, p % = 15 %. Gesucht: W.",D([["100 %","80 €"],["1 %","0,80 €"],["15 %","12 €"]],[":100","·15"]),{t:"So sieht es aus:",bar:[15,"100 % = 80 €","15 % = 12 €"]}],"Im Kopf: 10 % = 8 €, 5 % ist die Hälfte davon = 4 €. Zusammen 12 €.",["80 · 15 : 100 = 12"]);
+L(2,"pw",["Gegeben: G = 350 kg, p % = 7 %.",D([["100 %","350 kg"],["1 %","3,5 kg"],["7 %","24,5 kg"]],[":100","·7"]),["Als Formel:","350 · 7 : 100 = 24,5 kg"]],"1 % findest du sofort: Komma zwei Stellen nach links.");
+L(3,"pw",["Gegeben: G = 1200 m, p % = 2,5 %.",D([["100 %","1200 m"],["1 %","12 m"],["2,5 %","30 m"]],[":100","·2,5"])],"2 % = 24 m und 0,5 % = 6 m. Zusammen 30 m.",["1200 · 0,025 = 30"]);
+L(4,"pw",["Gesucht ist nur der <b>Rabatt</b>, nicht der neue Preis.",D([["100 %","89 €"],["1 %","0,89 €"],["35 %","31,15 €"]],[":100","·35"]),{bar:[35,"100 % = 89 €","35 % = 31,15 €"]}],"Lies die Frage genau: „Wie viel <b>Rabatt</b>?“ oder „Was <b>kostet</b> sie?“ sind zwei verschiedene Fragen.",["89 · 0,35 = 31,15"]);
+L(5,"pw",["Rechne <b>einmal</b> 1 % aus. Damit bekommst du alle anderen.",["Der wichtigste Schritt:","600 : 100 = 6 €"],["Dann nur noch mal:",["10 · 6 = 60","25 · 6 = 150","120 · 6 = 720"]],{t:"120 % ist <b>mehr als das Ganze</b>:",bar:[120,"100 % = 600 €","120 % = 720 €"]}],"25 % ist ein Viertel: 600 : 4 = 150.");
+L(6,"pw",["Der Preis ohne Steuer ist das Ganze: G = 40 €. p % = 19 %.",D([["100 %","40 €"],["1 %","0,40 €"],["19 %","7,60 €"]],[":100","·19"])],"19 % = 20 % − 1 %: 8 € − 0,40 € = 7,60 €.",["40 · 0,19 = 7,6"]);
+L(7,"ps",["Gesucht ist der Prozentsatz p.","Ein Prozentsatz ist: <b>Teil geteilt durch Ganzes</b>, mal 100.",["Also:","p = W · 100 : G"]],"Eselsbrücke: Das <b>Ganze</b> steht immer <b>unten</b> (nach dem Geteilt-Zeichen).");
+L(8,"ps",["G = 60 (das Ganze), W = 18 (der Teil).",D([["60","100 %"],["1","1,666… %"],["18","30 %"]],[":60","·18"],"Anzahl","Prozent"),["Als Formel:","18 · 100 : 60 = 30 %"]],"Kürzen: 18/60 = 3/10 = 30 %.",["60 · 0,30 = 18"]);
+L(9,"ps",["G = 180 €, W = 45 €.",["Teil : Ganzes · 100","45 · 100 : 180 = 25 %"],{bar:[25,"180 € = 100 %","45 € = 25 %"]}],"45 passt <b>viermal</b> in 180. Ein Viertel = 25 %.",["180 : 4 = 45"]);
+L(10,"ps",["G = 32 Kinder, W = 14 Kinder.",["Rechne:","14 · 100 : 32 = 43,75"],["Runde auf eine Stelle nach dem Komma:","43,75 % ≈ 43,8 %"],{cells:[32,14,"14 von 32 Kindern"]}],"Runde <b>erst ganz am Ende</b>.");
+L(11,"ps",["Achtung: verschiedene Einheiten! Erst alles in <b>Minuten</b>.",["1 Stunde:","1 h = 60 min"],["Dann Teil : Ganzes:","12 · 100 : 60 = 20 %"],{bar:[20,"60 min = 100 %","12 min = 20 %"]}],"12 ist ein Fünftel von 60. Ein Fünftel = 20 %.");
+L(12,"ps",["Jede Zeile ist eine eigene Aufgabe: <b>erste Zahl · 100 : zweite Zahl</b>.",["Zeile 1 und 2:",["9 · 100 : 36 = 25","3,60 · 100 : 4,80 = 75"]],["Zeile 3:","27 · 100 : 150 = 18"],["Zeile 4: erst umrechnen, 2 kg = 2000 g","250 · 100 : 2000 = 12,5"]],"9 von 36 ist ein Viertel (25 %). 3,60 von 4,80 sind drei Viertel (75 %).");
+L(13,"ps",["G = 20 € (Preis ohne Steuer), W = 1,40 € (Steuer).",["Rechne:","1,40 · 100 : 20 = 7 %"],{bar:[7,"20 € = 100 %","1,40 € = 7 %"]}],"20 ist ein Fünftel von 100: also einfach 1,40 · 5 = 7.");
+L(14,"gw",["Du kennst den Teil W und p. Gesucht ist das Ganze G.",D([["p %","W"],["1 %","W : p"],["100 %","W : p · 100"]],[":p","·100"]),"Erst <b>durch p</b>, dann <b>mal 100</b>."],"So steht es auch in deinem Heft: G = W · 100 : p.");
+L(15,"gw",["12 Kinder sind <b>30 %</b>. Gesucht sind <b>100 %</b>.",D([["30 %","12"],["1 %","0,4"],["100 %","40"]],[":30","·100"],"Prozent","Kinder"),{bar:[30,"100 % = 40 Kinder","30 % = 12 Kinder"]}],"Schneller: 10 % sind 4 Kinder (12 : 3). Mal 10 = 40.",["40 · 0,30 = 12"]);
+L(16,"gw",["54 € sind 6 %. Gesucht: 100 %.",D([["6 %","54 €"],["1 %","9 €"],["100 %","900 €"]],[":6","·100"])],"54 : 6 = 9 und zwei Nullen dran.",["900 · 0,06 = 54"]);
+L(17,"gw",["15 km sind 12 %. Gesucht: die ganze Strecke.",D([["12 %","15 km"],["1 %","1,25 km"],["100 %","125 km"]],[":12","·100"],"Prozent","Strecke")],"Formel in einer Zeile: 15 · 100 : 12.",["125 · 0,12 = 15"]);
+L(18,"gw",["Erst umrechnen, damit du rechnen kannst:",["1 h 22 min:","60 + 22 = 82 min"],D([["40 %","82 min"],["1 %","2,05 min"],["100 %","205 min"]],[":40","·100"],"Prozent","Zeit")],"10 % = 82 : 4 = 20,5 min. Mal 10 = 205 min.");
+L(19,"gw",["In jeder Zeile: <b>Prozentwert · 100 : Prozentsatz</b>.",["Zeile 1 und 2:",["36 · 100 : 80 = 45","18 · 100 : 45 = 40"]],["Zeile 3 und 4:",["7 · 100 : 2 = 350","66 · 100 : 110 = 60"]],"Bei 110 % ist das Ganze <b>kleiner</b> als der Prozentwert."],"Kontrolle: Ist p unter 100 %, muss G <b>größer</b> als W sein.");
+L(20,"gw",["Die 9,50 € sind die Steuer = 19 %. Gesucht: 100 % (Preis ohne Steuer).",D([["19 %","9,50 €"],["1 %","0,50 €"],["100 %","50 €"]],[":19","·100"])],"9,50 : 19 = 0,50. Das geht glatt auf.",["50 · 0,19 = 9,5"]);
+L(21,"neu",["<b>Um</b> 12 % teurer heißt: Zu den 100 % kommen 12 % dazu.",["Also:","100 % + 12 % = 112 %"],{bar:[112,"alter Preis = 100 %","neuer Preis = 112 %"]},"Er steigt <b>auf 112 %</b>."],"<b>um</b> = was dazukommt. <b>auf</b> = wo man ankommt.");
+L(22,"neu",["Von 100 % gehen 20 % weg.",["Es bleiben:","100 % − 20 % = 80 %"],["Als Faktor:","80 : 100 = 0,8"],{bar:[80,"alter Preis = 100 %","neu = 80 %"]}],"Faktor = Prozentzahl mit Komma: 80 % → 0,8. 103 % → 1,03.");
+L(23,"neu",["Weg 1: erst die Erhöhung ausrechnen.",["3 % von 21 500 €:",["21500 · 3 : 100 = 645","21500 + 645 = 22145"]],["Weg 2 (Faktor-Methode, ein Schritt):","21500 · 1,03 = 22145"]],"Die Faktor-Methode spart einen ganzen Rechenschritt.");
+L(24,"neu",["15 % billiger: Es bleiben 85 %.",["Faktor und neuer Preis:","80 · 0,85 = 68 €"],{bar:[85,"80 € = 100 %","68 € = 85 %"]}],"Im Kopf: 10 % = 8 €, 5 % = 4 €, zusammen 12 € weniger.",["80 − 12 = 68"]);
+L(25,"neu",["Die Steuer kommt <b>dazu</b>: 100 % + 19 % = 119 %.",["Faktor 1,19:","50 · 1,19 = 59,5 €"],{bar:[119,"ohne Steuer: 50 € = 100 %","Kasse: 59,50 € = 119 %"]}],"19 % ≈ 20 %. Überschlag: 50 + 10 = 60. Passt zu 59,50.");
+L(26,"neu",["Bei Büchern sind es 7 %: also 107 %.",["Faktor 1,07:","12 · 1,07 = 12,84 €"]],"12 € + 12 · 7 Cent = 12 € + 84 Cent.");
+L(27,"neu",["Schreib zu jeder Zeile zuerst den <b>Faktor</b>.",["+ 8 % → 1,08 und − 5 % → 0,95",["250 · 1,08 = 270","400 · 0,95 = 380"]],["+ 150 % → 2,5 und − 30 % → 0,7",["60 · 2,5 = 150","90 · 0,7 = 63"]]],"+150 % heißt: 100 % + 150 % = 250 %, also mal 2,5.");
+L(28,"um",["Der <b>alte</b> Preis 0,80 € ist 100 %.",["neu : alt · 100","1,20 : 0,80 · 100 = 150 %"],{bar:[150,"alt: 0,80 € = 100 %","neu: 1,20 € = 150 %"]},"Der Preis ist <b>auf 150 %</b> gestiegen."],"1,20 : 0,80 ist dasselbe wie 120 : 80.");
+L(29,"um",[["Erst „auf“:","1,20 : 0,80 · 100 = 150 %"],["Dann „um“ (Abstand zu 100 %):","150 % − 100 % = 50 %"]],"Anderer Weg: Der Preis ist 40 Cent höher. 40 ist die Hälfte von 80 → 50 %.");
+L(30,"um",["Der alte Preis 1,90 € ist 100 %.",["auf:","2,10 : 1,90 · 100 ≈ 110,5 %"],["um:","110,5 % − 100 % = 10,5 %"]],"Nicht mitten in der Rechnung runden! Im Taschenrechner in einem Zug rechnen.");
+L(31,"um",["Alt: 9000 Anlagen = 100 %.",["auf:","22500 : 9000 · 100 = 250 %"],["um:","250 % − 100 % = 150 %"]],"22 500 : 9000 = 2,5. Also „auf 250 %“, „um 150 %“.");
+L(32,"um",["Alt: 60 min = 100 %.",["auf:","50 : 60 · 100 ≈ 83,3 %"],["um (gesunken):","100 % − 83,3 % = 16,7 %"],{bar:[83.3,"60 min = 100 %","50 min = 83,3 %"]}],"10 Minuten weniger von 60 sind ein Sechstel ≈ 16,7 %.");
+L(33,"um",["Alt: 30 € ohne Steuer = 100 %.",["auf:","35,70 : 30 · 100 = 119 %"],["um:","119 % − 100 % = 19 %"]],"Es sind genau die 19 % Mehrwertsteuer.",["30 · 1,19 = 35,7"]);
+L(34,"um",["Der Preis ist um 10 € gestiegen.",["10 € von welchem Wert? Vom <b>alten</b>!","10 · 100 : 40 = 25 %"]],"Falle: 10 € von 50 € wären 20 %. Der Grundwert ist aber der <b>alte</b> Preis.",["40 · 1,25 = 50"]);
+L(35,"alt",["20 % Rabatt wurden abgezogen.",["Übrig ist:","100 % − 20 % = 80 %"],{bar:[80,"alter Preis = 100 %","60 € = 80 %"]}],"Merke dir diesen Schritt. Er ist der Schlüssel für alle „alter Preis“-Aufgaben.");
+L(36,"alt",[["Zuerst die Prozentzahl des neuen Preises:","100 % − 20 % = 80 %"],D([["80 %","60 €"],["1 %","0,75 €"],["100 %","75 €"]],[":80","·100"])],"Falle: 60 € + 20 % = 72 € ist <b>falsch</b>.",["75 · 0,80 = 60"]);
+L(37,"alt",[["Mit der Erhöhung sind es:","100 % + 12 % = 112 %"],D([["112 %","4,50 €"],["1 %","≈ 0,0402 €"],["100 %","≈ 4,02 €"]],[":112","·100"])],"Als eine Zeile in den Taschenrechner: 4,50 : 1,12.",["4,02 · 1,12 ≈ 4,50"]);
+L(38,"alt",["„<b>Auf</b> 125 %“ sagt dir die Prozentzahl direkt: 35 € = 125 %.",D([["125 %","35 €"],["1 %","0,28 €"],["100 %","28 €"]],[":125","·100"])],"125 % = fünf Viertel. 35 : 5 = 7, mal 4 = 28.",["28 · 1,25 = 35"]);
+L(39,"alt",[["Mit 7 % Steuer:","100 % + 7 % = 107 %"],D([["107 %","10,70 €"],["1 %","0,10 €"],["100 %","10 €"]],[":107","·100"])],"10,70 : 107 = 0,10. Dann zwei Stellen verschieben.",["10 · 1,07 = 10,7"]);
+L(40,"alt",[["Mit 19 % Steuer:","100 % + 19 % = 119 %"],D([["119 %","119 €"],["1 %","1 €"],["100 %","100 €"]],[":119","·100"]),{bar:[119,"ohne Steuer: 100 € = 100 %","Laden: 119 € = 119 %"]}],"Falle: 119 € minus 19 % wären 96,39 €. Das ist falsch.",["100 · 1,19 = 119"]);
+L(41,"alt",[["30 % reduziert, übrig sind:","100 % − 30 % = 70 %"],D([["70 %","56 €"],["1 %","0,80 €"],["100 %","80 €"]],[":70","·100"])],"Nie 30 % vom neuen Preis dazurechnen.",["80 · 0,70 = 56"]);
+L(42,"zins",["Dein Geld ist <b>das Ganze</b> → Grundwert.","Der Zinssatz hat das %-Zeichen → Prozentsatz.","Die Zinsen sind der <b>Teil</b>, den du dazubekommst → Prozentwert."],"Zinsen = Prozentrechnung mit neuen Namen.");
+L(43,"zins",["Gesucht sind die Zinsen (der Teil).",D([["100 %","450 €"],["1 %","4,50 €"],["2 %","9 €"]],[":100","·2"],"Prozent","Geld")],"1 % ist der hundertste Teil. Für 2 % einfach verdoppeln.",["450 · 2 : 100 = 9"]);
+L(44,"zins",["G = 700 €, Zinssatz 2 %.",D([["100 %","700 €"],["1 %","7 €"],["2 %","14 €"]],[":100","·2"],"Prozent","Geld")],"1 % von 700 € sind 7 €. Doppelt: 14 €.");
+L(45,"zins",["Du kennst Geld am Anfang (800 €) und Zinsen (20 €). Gesucht: der Prozentsatz.",["Zinsen · 100 : Geld am Anfang","20 · 100 : 800 = 2,5 %"]],"1 % von 800 € sind 8 €. 20 : 8 = 2,5.",["800 · 0,025 = 20"]);
+L(46,"zins",["G = 200 €, Zinsen = 3 €.",["Rechne:","3 · 100 : 200 = 1,5 %"]],"Bei 200 € sind 1 % = 2 €. 3 € sind also 1,5 %.");
+L(47,"zins",[["Erst die Zinsen: Wie viel ist dazugekommen?","306 − 300 = 6 €"],["Dann der Zinssatz:","6 · 100 : 300 = 2 %"]],"Zwei Schritte: <b>erst abziehen</b>, dann Prozent rechnen.");
+L(48,"zins",["8 € sind 2 %. Gesucht: 100 %, also das Geld am Anfang.",D([["2 %","8 €"],["1 %","4 €"],["100 %","400 €"]],[":2","·100"],"Prozent","Geld")],"8 : 2 · 100 = 400.",["400 · 0,02 = 8"]);
+L(49,"zins",["Überlege in jeder Zeile: Was fehlt?",["Zeile 1, Zinsen fehlen:","600 · 1,5 : 100 = 9"],["Zeile 2, Zinssatz fehlt:","70 · 100 : 2000 = 3,5"],["Zeile 3, Geld am Anfang fehlt:","10 · 100 : 2 = 500"]],"Zinsen fehlen → <b>· Satz : 100</b>. Satz fehlt → <b>Zinsen · 100 : Geld</b>. Geld fehlt → <b>Zinsen · 100 : Satz</b>.");
+L(50,"zins",[["Alex:","400 · 2 : 100 = 8 €"],["Nina:","300 · 3 : 100 = 9 €"],"9 € ist mehr als 8 €: <b>Nina</b>."],"Nicht nur auf das Geld oder nur auf den Zinssatz schauen. <b>Beides ausrechnen.</b>");
+
+(function () { const T = window.TEST; T.learn = T.learn || []; if (!T.learn.some(x => x.muster)) T.learn.splice(T.learn.some(x => x.checklist) ? 1 : 0, 0, { title: "🧠 Muster-Spickzettel: Welche Aufgabe, welcher Weg?", muster: true,
+      intro: "Lies jede Aufgabe und frag zuerst: <b>Welcher Aufgabentyp ist das?</b> Hier siehst du, woran du ihn erkennst und wie du ihn immer rechnest. Nach jeder Aufgabe zeigt dir der Test den Rechenweg Schritt für Schritt." }); })();
+})();
+</script>
 <script src="../../engine/land.js"></script>
 <script src="../../engine/scenes.js"></script>
 <script src="../../engine/quiz.js"></script>

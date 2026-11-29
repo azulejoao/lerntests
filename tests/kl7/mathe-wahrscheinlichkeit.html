@@ -344,6 +344,94 @@ window.TEST = {
   ]
 };
 </script>
+<script id="rechenwege">
+// Rechenwege: Muster (Aufgabentypen) und Lösung Schritt für Schritt je Aufgabe (Index = Reihenfolge der Fragen)
+(function () {
+window.TEST.muster = {
+  ze: { name: "W1 · Ist das ein Zufallsexperiment?", see: "Eine Situation wird beschrieben. Gefragt: <b>Zufallsexperiment ja oder nein?</b>", how: "<b>3-Häkchen-Probe:</b> ① Ausgang <b>nicht vorhersehbar</b>? ② unter gleichen Bedingungen <b>wiederholbar</b>? ③ <b>mehrere mögliche</b> Ausgänge? Nur mit 3 Häkchen: ja." },
+  menge: { name: "Grundlagen · Ergebnis, Ergebnismenge, Ereignis", see: "Wörter wie <b>Ω</b>, Menge { … }, Ergebnis, Ereignis.", how: "1. <b>Alle möglichen Ausgänge</b> aufschreiben = Ω. 2. Beim Ereignis nur die <b>passenden</b> herausnehmen." },
+  sicher: { name: "Grundlagen · Sicher oder unmöglich?", see: "Gefragt ist ein <b>sicheres</b> oder <b>unmögliches</b> Ereignis.", how: "Schreib dir Ω auf. Passt <b>jedes</b> Ergebnis → sicher (100 %). Passt <b>keines</b> → unmöglich (0 %)." },
+  relh: { name: "W2 · Relative Häufigkeit", see: "Es wurde <b>wirklich ausprobiert oder gezählt</b>: „bei 50 Würfen 26-mal“.", how: "<b>Treffer : alle Versuche</b>, dann · 100 für Prozent. Die relative Häufigkeit ist der Schätzwert für die Wahrscheinlichkeit.", ex: ["20 von 50:", "20 : 50 · 100 = 40 %"] },
+  ggz: { name: "W2 · Gesetz der großen Zahlen", see: "Es geht um <b>viele oder wenige Würfe</b> und was man „erwarten“ kann.", how: "<b>Wenige</b> Versuche: die Werte schwanken stark. <b>Sehr viele</b>: sie liegen nahe an der Wahrscheinlichkeit. Der Zufall hat <b>kein Gedächtnis</b>. Möglich ist nicht dasselbe wie sicher." },
+  erw: { name: "W2 · Wie oft erwartest du …?", see: "„Bei <b>600 Würfen</b>, wie oft ungefähr …?“", how: "<b>Anzahl · Wahrscheinlichkeit.</b> (Dreisatz: 100 % = alle Versuche.)", ex: ["600 Würfe, P = 1/6:", "600 : 6 = 100"] },
+  sum: { name: "W4 · Summenregel", see: "Mehrere Ergebnisse zusammen: „<b>oder</b>“, „mindestens“, „höchstens“, „ungerade“.", how: "1. Welche Ergebnisse gehören dazu? 2. Ihre Wahrscheinlichkeiten <b>addieren</b>. Alle zusammen sind immer <b>1 = 100 %</b>." },
+  geg: { name: "W4 · Gegenereignis", see: "Wörter wie „<b>kein</b>“, „<b>nicht</b>“, oder es fehlt nur noch ein Rest.", how: "<b>100 % − das andere.</b> P(nicht E) = 1 − P(E).", ex: ["P(4) = 28 %:", "100 % − 28 % = 72 %"] },
+  lapq: { name: "W5 · Laplace-Experiment: ja oder nein?", see: "Gefragt ist: <b>Laplace?</b>", how: "Nur eine Frage: Sind <b>alle Ergebnisse gleich wahrscheinlich</b>? Gleich große Felder, normale Münze, normaler Würfel: ja. Schiefe Dinge, ungleiche Felder, ungleiche Anzahlen: nein." },
+  lap: { name: "W6 · Laplace-Regel", see: "Alle Ergebnisse sind gleich wahrscheinlich (Würfel, Karten, Kugeln, Lose).", how: "<b>günstige : mögliche</b>, dann · 100 für Prozent. 1. alle zählen 2. passende zählen 3. teilen.", ex: { t: "Herz-Karte ziehen:", cells: [32, 8, "8 günstige von 32 möglichen"] } },
+  geo: { name: "W3 · Glücksrad und Flächen", see: "Ein <b>Bild</b>: Glücksrad, Winkel oder Zielfläche.", how: "<b>Teil : Ganzes.</b> Gleich große Felder: Felder zählen. Winkel: <b>Winkel : 360°</b>. Flächen: <b>Fläche : ganze Fläche</b>." }
+};
+const D = (rows, ops, a, b) => ({ d: { head: [a || "Prozent", b || "Wert"], rows, ops } });
+const L = (i, m, steps, trick, probe) => { window.TEST.questions[i].solve = { m, steps, trick, probe }; };
+L(0,"ze",["Die drei Merkmale sind: ① nicht vorhersehbar ② wiederholbar ③ mehrere mögliche Ausgänge.","Vergleiche jede Antwort mit dieser Liste.","„Alle Ergebnisse sind gleich wahrscheinlich“ steht <b>nicht</b> in der Liste. Das gehört zu <b>Laplace</b>."],"Verwechsle nicht: <b>Zufall</b> (3 Merkmale) und <b>Laplace</b> (gleich wahrscheinlich).");
+L(1,"ze",["① Vorhersehbar? <b>Ja</b>: Wasser siedet immer bei 100 °C.","Damit fehlt schon das erste Häkchen.","Also <b>kein</b> Zufallsexperiment."],"Naturgesetz = vorhersehbar = nie ein Zufallsexperiment.");
+L(2,"ze",["① Weißt du vorher die Farbe? Nein ✓","② Kannst du immer wieder gleich drehen? Ja ✓","③ Gibt es mehrere Ausgänge? Gelb, blau, rot ✓","3 Häkchen: <b>Zufallsexperiment</b>."],"Die Felder dürfen verschieden groß sein. Es bleibt ein Zufallsexperiment.");
+L(3,"ze",["Kann man durch Üben besser werden? Ja → <b>Geschick</b>.","Weiß man vorher sicher, ob man trifft? Nein → auch <b>Zufall</b>.","Antwort: <b>beides</b>."],"Sport und Wurfbude: meistens Geschick <b>und</b> Zufall.");
+L(4,"ze",["Geh jede Antwort durch und frag: Weiß ich es vorher?","Ball fällt, Nagel am Magnet, Ferientag: alles <b>vorhersehbar</b>.","Nur beim <b>Münzwurf</b> ist der Ausgang offen."],"Streiche zuerst alles, was du sicher vorher weißt.");
+L(5,"menge",["Ω enthält jeden möglichen Ausgang genau einmal.",["Aufschreiben:","Ω = {1, 2, 3, 4, 5, 6, 7, 8}"],"Zählen: <b>8</b> Ergebnisse."],"Würfel mit n Seiten → n Ergebnisse.");
+L(6,"menge",[["Kleinste Summe:","1 + 1 = 2"],["Größte Summe:","6 + 6 = 12"],"Alle Zahlen dazwischen sind möglich: <b>Ω = {2, 3, …, 12}</b>."],"Immer zuerst das <b>Kleinste</b> und das <b>Größte</b> suchen.");
+L(7,"menge",["Die Ausgänge heißen Niete und Gewinne.","Wo gibt es Nieten und Gewinne? Beim <b>Los aus der Tombola</b>."],"Die Wörter in der Menge verraten das Experiment.");
+L(8,"menge",["<b>Ergebnis</b> = ein einzelner Ausgang, zum Beispiel „4“.","<b>Ereignis</b> = eine Menge von Ergebnissen, zum Beispiel „gerade Zahl“ = {2, 4, 6}."],"Merke: Er<b>geb</b>nis = eines. Er<b>eig</b>nis = eine Gruppe, die zu einer Beschreibung passt.");
+L(9,"menge",[["Alle Ergebnisse:","Ω = {1, 2, 3, 4, 5, 6}"],["Nur die ungeraden behalten:","A = {1, 3, 5}"],{cells:[6,3,"3 von 6 passen"]}],"Eine 7 gibt es auf dem Würfel nicht, auch wenn sie ungerade ist.");
+L(10,"menge",["Beim Roulette gibt es rote Felder, schwarze Felder und <b>ein grünes</b>.","Weder rot noch schwarz ist nur das grüne Feld mit der <b>0</b>.",["Als Menge:","B = {0}"]],"„Weder … noch“ = alles, was übrig bleibt.");
+L(11,"relh",["Für jede Zeile gilt: <b>Anzahl : 50 · 100</b>.",["Der Trick bei 50:",["20 : 50 · 100 = 40","12 : 50 · 100 = 24"]],["Weiter:",["7 : 50 · 100 = 14","5 : 50 · 100 = 10","6 : 50 · 100 = 12"]]],"Bei 50 Versuchen einfach <b>die Anzahl mal 2</b> = Prozent.",["40 + 24 + 14 + 10 + 12 = 100"]);
+L(12,"relh",["Jede Spalte hat ihre eigene Gesamtzahl. Rechne <b>Rücken : Würfe · 100</b>.",["Spalte 1 und 2:",["7 : 20 · 100 = 35","26 : 50 · 100 = 52"]],["Spalte 3 und 4:",["54 : 100 · 100 = 54","88 : 150 · 100 ≈ 58,7"]]],"Bei 100 Würfen ist die Anzahl schon die Prozentzahl.");
+L(13,"ggz",["Schau dir das Bild von links nach rechts an.","Links (wenige Würfe) geht die Linie stark <b>auf und ab</b>.","Rechts (viele Würfe) ist sie ruhig und liegt bei etwa <b>1/6</b>."],"Dieses Bild ist das <b>Gesetz der großen Zahlen</b>.");
+L(14,"ggz",["Alle drei Ereignisse sind 70 % Kopf. Erwartet sind aber 50 %.","Bei <b>wenigen</b> Würfen schwankt die relative Häufigkeit stark.","Darum ist 7 von 10 viel eher möglich als 700 von 1000."],"Je <b>weniger</b> Versuche, desto leichter passiert etwas Ungewöhnliches.");
+L(15,"relh",["Lies aus der Tabelle die Punkte: (10|70), (20|60), (40|55), (60|50), (80|50).","Nach rechts ist ein Kästchen <b>10 Würfe</b>, nach oben <b>5 %</b>.","Setze die Punkte: erst nach rechts, dann nach oben.","Die Punkte nähern sich <b>50 %</b>."],"Prüfe jeden Punkt noch einmal mit der Prozentzeile der Tabelle.",["12 : 20 · 100 = 60"]);
+L(16,"ggz",[["Man erwartet ungefähr:","100 : 6 ≈ 16,7"],"„Erwarten“ heißt <b>ungefähr</b>. Es kann auch 12- oder 21-mal sein.","Der Satz behauptet „erscheint 17-mal“: <b>falsch</b>."],"Bei Zufall nie „genau so oft“ vorhersagen.");
+L(17,"ggz",["Der Würfel weiß nicht, was vorher gefallen ist.",["Bei jedem Wurf neu:","P(6) = 1 : 6"],"<b>Falsch.</b>"],"Merksatz: <b>Der Zufall hat kein Gedächtnis.</b>");
+L(18,"ggz",["Bei jedem Wurf kann eine Sechs kommen, auch 17-mal nacheinander.","Das ist sehr, sehr selten, aber <b>möglich</b>.","<b>Richtig.</b>"],"Bei „<b>kann</b>“ reicht: Es ist möglich.");
+L(19,"ggz",["Es steht nicht „kann“, sondern „<b>fällt</b>“ mindestens eine Sechs: Das soll sicher sein.","Sicher ist es nicht. Es kann 17-mal keine Sechs kommen.","<b>Falsch.</b>"],"Achte auf die Wörter: „kann“ und „fällt bestimmt“ sind etwas anderes.");
+L(20,"ggz",["Die relative Häufigkeit schwankt <b>um</b> 1/6.","Sie kann darüber oder <b>darunter</b> liegen.","<b>Richtig.</b>"],"„Um 1/6 schwanken“ heißt: mal mehr, mal weniger.");
+L(21,"geg",[["Zusammen sind alle Farben 100 %. Addiere die bekannten:","50 + 25 + 12,5 = 87,5"],["Der Rest ist gelb:","100 − 87,5 = 12,5"],{wheel:[45,"gelb = 12,5 %"]}],"Fehlt <b>eine</b> Wahrscheinlichkeit: 100 % minus alle anderen.",["50 + 25 + 12,5 + 12,5 = 100"]);
+L(22,"geo",[["Zuerst der Rest ohne Rot:","100 % − 75 % = 25 %"],["Der Rest wird in 3 gleiche Teile geteilt:","25 : 3 ≈ 8,33"]],"Reihenfolge: <b>erst abziehen, dann teilen</b>.");
+L(23,"geg",["Alle Werte zusammen sind 1.",["Die fünf bekannten addieren:","0,48 + 0,06 + 0,06 + 0,06 + 0,06 = 0,72"],["Was fehlt bis 1?","1 − 0,72 = 0,28"]],"4 · 0,06 = 0,24 im Kopf, dann + 0,48.");
+L(24,"sum",["Sebastian: ungerade sind 1, 3, 5. Philine: gerade sind 2, 4, 6.",["Sebastian:","0,48 + 0,06 + 0,06 = 0,6"],["Philine:","0,06 + 0,28 + 0,06 = 0,4"],"60 % gegen 40 %: <b>Sebastian</b> ist im Vorteil."],"Hast du einen Wert, ist der andere 100 % minus diesem.",["0,6 + 0,4 = 1"]);
+L(25,"sum",["Primzahlen auf dem Würfel: <b>2, 3, 5</b>. Die 1 ist keine.",["Ihre Werte aus der Tabelle addieren:","0,06 + 0,06 + 0,06 = 0,18"],["In Prozent:","0,18 · 100 = 18 %"]],"Dreimal 0,06: einfach 3 · 0,06.");
+L(26,"sum",["„<b>Mindestens</b> 3“ heißt: 3 oder mehr, also 3, 4, 5, 6.",["Addieren:","0,06 + 0,28 + 0,06 + 0,06 = 0,46"],["In Prozent:","0,46 · 100 = 46 %"]],"Anderer Weg: 100 % minus P(1) und P(2).",["1 − 0,48 − 0,06 = 0,46"]);
+L(27,"sum",["„In den ersten drei Jahren“ heißt: 1., 2. <b>oder</b> 3. Jahr.",["Drei Werte aus der Tabelle addieren:","0,02 + 0,05 + 0,12 = 0,19"],["In Prozent:","0,19 · 100 = 19 %"]],"Markiere in der Tabelle mit dem Finger, welche Zeilen dazugehören.");
+L(28,"sum",["Er hält 4 Jahre durch: Er geht erst im 5. Jahr <b>oder später</b> kaputt.",["Die letzten zwei Zeilen addieren:","0,31 + 0,13 = 0,44"],["In Prozent:","0,44 · 100 = 44 %"]],"Wenige Zeilen zum Addieren sind schneller als viele.",["1 − 0,02 − 0,05 − 0,12 − 0,37 = 0,44"]);
+L(29,"lapq",["Frag bei jedem: Sind alle Ergebnisse gleich wahrscheinlich?","Kronkorken, Reißzwecke, Lego-Stein: schiefe Formen, also <b>nein</b>.","Skatblatt: Jede der 32 Karten hat die gleiche Chance: <b>ja</b>."],"Schiefe Gegenstände sind nie Laplace.");
+L(30,"lapq",["Es gibt vier Farben, aber die Felder sind <b>verschieden groß</b>.","Ein großes Feld trifft man öfter.","<b>Kein</b> Laplace-Experiment."],"Beim Glücksrad immer zuerst auf die <b>Größe</b> der Felder schauen.");
+L(31,"lap",["Mögliche Ergebnisse: <b>20</b>.",["Günstig (größer als 8): 9 bis 20","20 − 8 = 12"],{cells:[20,12,"12 günstige von 20"]},["Laplace-Regel:","12 : 20 · 100 = 60 %"]],"Bei 20 Möglichkeiten zählt jede <b>5 %</b>: 12 · 5 = 60.");
+L(32,"lap",["Mögliche: <b>32</b> Karten. Günstige: <b>8</b> Herz-Karten.",{cells:[32,8,"8 Herz von 32 Karten"]},["Rechnen:","8 : 32 · 100 = 25 %"]],"4 Farben, alle gleich oft: jede Farbe ist ein Viertel.");
+L(33,"lap",["Es gibt genau <b>einen</b> Herz-König.",{cells:[32,1,"1 von 32 Karten"]},["Rechnen und runden:","1 : 32 · 100 ≈ 3,1 %"]],"Eine <b>bestimmte</b> Karte hat immer nur 1 günstige Möglichkeit.");
+L(34,"lap",[["Zuerst alle Kugeln zählen:","6 + 4 + 5 = 15"],{cells:[15,6,"6 schwarze von 15 Kugeln"]},["schwarz und rot:",["6 : 15 · 100 = 40","4 : 15 · 100 ≈ 26,7"]],["weiß und nicht weiß:",["5 : 15 · 100 ≈ 33,3","10 : 15 · 100 ≈ 66,7"]]],"„Nicht weiß“ geht auch als Gegenereignis: 100 − 33,3.",["40 + 26,7 + 33,3 = 100"]);
+L(35,"lap",["Mögliche: <b>37</b> Fächer (die 0 zählt mit!).","Günstige: ungerade Zahlen von 1 bis 35: <b>18</b> Stück.",{cells:[37,18,"18 ungerade von 37 Fächern"]},["Rechnen:","18 : 37 · 100 ≈ 48,6 %"]],"Von 1 bis 36 ist genau die Hälfte ungerade: 18.");
+L(36,"lap",[["Alle Namen im Topf:","16 + 14 = 30"],"Günstig sind die 14 Jungen.",{cells:[30,14,"14 Jungen von 30 Kindern"]},["Rechnen:","14 : 30 · 100 ≈ 46,7 %"]],"Häufiger Fehler: 14 : 16. Du musst durch <b>alle</b> teilen.");
+L(37,"lap",["Mögliche: Zahlen 0 bis 9, das sind <b>10</b>.","Primzahlen: 2, 3, 5, 7, also <b>4</b>.",{cells:[10,4,"4 Primzahlen von 10"]},["Alexander:","4 : 10 · 100 = 40 %"],["Oliver:","100 % − 40 % = 60 %"]],"<b>Fair</b> heißt: beide 50 %. Hier nicht.");
+L(38,"erw",["Wahrscheinlichkeit für eine Zwei: 1 von 6.",["Bei 600 Würfen:","600 : 6 = 100"]],"Bei „1 von 6“ einfach <b>durch 6</b> teilen.");
+L(39,"lap",["Zwei Würfel haben zusammen 6 · 6 = <b>36</b> gleich wahrscheinliche Paare.","Summe 7: (1|6), (2|5), (3|4), (4|3), (5|2), (6|1) = <b>6</b> Paare.",{cells:[36,6,"6 von 36 Paaren ergeben 7"]},["Rechnen:","6 : 36 · 100 ≈ 16,7 %"]],"Die 7 ist die häufigste Augensumme.");
+L(40,"lapq",["Paula zählt 11 Summen. Aber sind sie gleich wahrscheinlich?",["Die 12 geht nur als 6 + 6: ","P(12) = 1 : 36"],"Die 7 geht auf 6 Arten. Also <b>nicht</b> gleich wahrscheinlich."],"Die Laplace-Regel darf man nur anwenden, wenn <b>alle gleich wahrscheinlich</b> sind.");
+L(41,"geg",["„<b>Keine</b> 4“ ist alles außer der 4.",["Gegenereignis:","100 % − 28 % = 72 %"],{bar:[72,"alles = 100 %","keine 4 = 72 %"]}],"Das ist viel schneller, als fünf Werte zu addieren.");
+L(42,"geg",[["P(Pasch) als Zahl:","6 : 36 · 100 ≈ 16,7 %"],["Gegenereignis „kein Pasch“:","30 : 36 · 100 ≈ 83,3 %"],{cells:[36,30,"30 von 36 sind kein Pasch"]}],"36 − 6 = 30 günstige Möglichkeiten.");
+L(43,"sicher",[["Alle Ergebnisse:","Ω = {1, 2, 3, 4, 5, 6}"],"Welche Beschreibung passt auf <b>alle</b> sechs?","„Kleiner als 7“ passt immer: <b>sicher</b>."],"Sicher = 100 %. Prüfe jede Zahl.");
+L(44,"sicher",[["Größte Summe mit zwei <b>verschiedenen</b> Karten:","8 + 7 = 15"],["Kleinste Summe:","1 + 2 = 3"],"16 bräuchte zweimal die 8: <b>unmöglich</b>."],"Jede Karte gibt es nur <b>einmal</b>.");
+L(45,"relh",["Gezählt: 8 ohne Fahrschein bei 200 Kontrollen.",["Relative Häufigkeit:","8 : 200 · 100 = 4 %"]],"Bei 200: durch 2 teilen = Prozent.");
+L(46,"erw",["Wahrscheinlichkeit 4 %, kontrolliert werden 100 000.",D([["100 %","100000"],["1 %","1000"],["4 %","4000"]],[":100","·4"],"Prozent","Fahrgäste")],"1 % von 100 000 sind 1000. Mal 4.",["100000 · 0,04 = 4000"]);
+L(47,"sum",["Die Gesamtzahl ist <b>136,3 Mio.</b> Alle Anteile werden durch sie geteilt.",["Amazon:","16,356 : 136,3 · 100 ≈ 12"],["Nicht Apple (Gegenereignis):",["25,897 : 136,3 · 100 ≈ 19","100 − 19 = 81"]],["Spotify oder Andere (addieren):",["54,52 + 39,527 = 94,047","94,047 : 136,3 · 100 ≈ 69"]]],"„<b>oder</b>“ → addieren. „<b>nicht</b>“ → von 100 % abziehen.");
+L(48,"relh",["Gezählt: 23 Autos mit Mängeln von 178.",["Relative Häufigkeit:","23 : 178 · 100 ≈ 12,9 %"]],"Überschlag: etwa 23 von 180, das ist ungefähr ein Achtel.");
+L(49,"erw",["800 Autos, etwa 13 % haben Mängel.",D([["100 %","800"],["1 %","8"],["13 %","104"]],[":100","·13"],"Prozent","Autos")],"1 % von 800 sind 8. Dann 8 · 13.",["800 · 0,13 = 104"]);
+L(50,"lap",[["Oktaeder: Primzahlen 2, 3, 5, 7","4 : 8 · 100 = 50 %"],["Würfel: gerade 2, 4, 6","3 : 6 · 100 = 50 %"],"Beide 50 %: <b>egal</b>."],"Zum Vergleichen beide in Prozent umrechnen.");
+L(51,"geo",["Zähle: 8 gleich große Felder, davon <b>3 rot</b>.",{cells:[8,3,"3 rote von 8 Feldern"]},["Rechnen:","3 : 8 · 100 = 37,5 %"]],"Ein Achtel ist 12,5 %. Also 3 · 12,5.");
+L(52,"geo",["Blau: 4 Felder, gelb: 1 Feld.",["Zusammen:","4 + 1 = 5"],["Rechnen:","5 : 8 · 100 = 62,5 %"]],"Gegenereignis geht auch: 100 − 37,5.",["37,5 + 62,5 = 100"]);
+L(53,"geo",["Der ganze Kreis hat <b>360°</b>. Rechne Winkel : 360 · 100.",["rot und blau:",["180 : 360 · 100 = 50","90 : 360 · 100 = 25"]],["grün und gelb:",["60 : 360 · 100 ≈ 16,7","30 : 360 · 100 ≈ 8,3"]],{wheel:[60,"60° von 360° = ein Sechstel"]}],"180° = Hälfte, 90° = Viertel. Die siehst du sofort.",["50 + 25 + 16,7 + 8,3 = 100"]);
+L(54,"geo",["12 gleich große Felder. Zähle die orangen: <b>3</b>.",{cells:[12,3,"3 orange von 12"]},["Kürzen durch 3:","3/12 = 1/4"]],"Immer prüfen, ob man den Bruch kürzen kann.");
+L(55,"geo",["Grün hat den Winkel 96°.",{wheel:[96,"96° von 360°"]},["Rechnen:","96 : 360 · 100 ≈ 26,7 %"]],"Bei Winkeln immer <b>durch 360</b>.");
+L(56,"geo",["Jetzt rückwärts: Du kennst die Prozente und suchst den Winkel.",D([["100 %","360°"],["1 %","3,6°"],["15 %","54°"]],[":100","·15"],"Prozent","Winkel"),{wheel:[54,"15 % = 54°"]}],"<b>1 % = 3,6°</b>. Merk dir das.",["54 : 360 · 100 = 15"]);
+L(57,"geo",["Bei Flächen zählt der <b>Flächeninhalt</b>, nicht die Seitenlänge.",["rotes Quadrat:","4 · 4 = 16 cm²"],["ganze Scheibe:","10 · 10 = 100 cm²"],["Teil : Ganzes:","16 : 100 · 100 = 16 %"]],"Falle: 4 : 10 = 40 % ist <b>falsch</b>.");
+L(58,"erw",["Blau hat 90°, das ist ein Viertel.",["Wahrscheinlichkeit:","90 : 360 · 100 = 25 %"],["Bei 240 Drehungen:","240 : 4 = 60"]],"Ein Viertel = einfach durch 4.");
+L(59,"erw",[["Zuerst die relative Häufigkeit:","88 : 150 ≈ 0,587"],["Dann mal 1000:","1000 · 0,587 = 587"]],"Mal 1000: Komma drei Stellen nach rechts.");
+L(60,"sum",["Passende Zahlen: kleiner als 3 sind 1 und 2. Größer als 5 ist die 6.",{cells:[6,3,"1, 2 und 6 passen"]},["Rechnen:","3 : 6 · 100 = 50 %"]],"Bei „oder“ alle passenden Ergebnisse einsammeln, keines doppelt.");
+L(61,"lapq",["Frag: Wo sind alle Ergebnisse gleich wahrscheinlich?","Verbogene Münze, Kronkorken, ungleiche Felder: nein.","<b>6 gleich große Felder</b>: ja."],"„Gleich groß“ ist das Zauberwort.");
+L(62,"lapq",["Notiert wird die <b>Farbe</b>.",["rot und blau:",["3 : 4 · 100 = 75 %","1 : 4 · 100 = 25 %"]],"Nicht gleich: <b>kein</b> Laplace-Experiment für die Farbe."],"Achte darauf, <b>was</b> notiert wird.");
+L(63,"lapq",[["Sechs:","1 : 6 · 100 ≈ 16,7 %"],["keine Sechs:","5 : 6 · 100 ≈ 83,3 %"],"Nicht gleich: <b>nein</b>."],"Zwei Möglichkeiten heißt <b>nicht</b> automatisch 50 : 50.");
+L(64,"lapq",["Alle Lose sind gleich und gefaltet.",["Jede Nummer:","1 : 100 · 100 = 1 %"],"Alle gleich wahrscheinlich: <b>ja</b>."],"Wie viele Ergebnisse es gibt, ist egal. Wichtig ist: alle gleich.");
+
+(function () { const T = window.TEST; T.learn = T.learn || []; if (!T.learn.some(x => x.muster)) T.learn.splice(T.learn.some(x => x.checklist) ? 1 : 0, 0, { title: "🧠 Muster-Spickzettel: Welche Aufgabe, welcher Weg?", muster: true,
+      intro: "Lies jede Aufgabe und frag zuerst: <b>Welcher Aufgabentyp ist das?</b> Hier siehst du, woran du ihn erkennst und wie du ihn immer rechnest. Nach jeder Aufgabe zeigt dir der Test den Rechenweg Schritt für Schritt." }); })();
+})();
+</script>
 <script src="../../engine/land.js"></script>
 <script src="../../engine/scenes.js"></script>
 <script src="../../engine/quiz.js"></script>

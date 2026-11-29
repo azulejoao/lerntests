@@ -186,6 +186,82 @@ app.innerHTML =
   '<div><button class="btn ghost" id="restart">' + esc(L.restart) + "</button></div>";
 const printSheet = document.createElement("section"); printSheet.id = "printSheet"; document.body.appendChild(printSheet);
 
+// ---------- Rechenweg: worked solutions on squared paper ----------
+// T.muster = { key: { name, see, how } }  (pattern cards: how to recognise a task type and how to solve it)
+// q.solve  = { m: key, steps: [...], trick: "…", probe: "…" }
+// a step: "text" | ["text", "calculation"] | { t, c, d: {head, rows, ops}, bar, cells, wheel }
+const rwEsc = s => esc(String(s));
+// Rule-of-three table like in the exercise book: two columns, curved arrows on both sides.
+function rwDreisatz(d) {
+  const W = 360, top = 44, gap = 66, H = top + gap * (d.rows.length - 1) + 30;
+  let s = '<svg class="rw-ds" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Dreisatz: ' + rwEsc(d.rows.map(r => r.join(" entspricht ")).join(", dann ")) + '">';
+  s += '<text class="rw-h" x="128" y="18">' + rwEsc(d.head[0]) + '</text><text class="rw-h" x="232" y="18">' + rwEsc(d.head[1]) + '</text>';
+  s += '<path class="rw-line" d="M64 27H296M180 6V' + (H - 8) + '"/>';
+  d.rows.forEach((r, i) => { const y = top + i * gap + 8, last = i === d.rows.length - 1;
+    s += '<text class="rw-v' + (last ? " rw-res" : "") + '" x="128" y="' + y + '">' + rwEsc(r[0]) + '</text><text class="rw-v' + (last ? " rw-res" : "") + '" x="232" y="' + y + '">' + rwEsc(r[1]) + "</text>"; });
+  (d.ops || []).forEach((op, i) => {
+    const y1 = top + i * gap + 6, y2 = y1 + gap - 6, l = Array.isArray(op) ? op[0] : op, r = Array.isArray(op) ? op[1] : op;
+    [[76, 46, l, 26], [284, 314, r, 334]].forEach(([x, cx, label, tx]) => {
+      s += '<path class="rw-arrow" d="M' + x + " " + y1 + "C" + cx + " " + (y1 + 8) + " " + cx + " " + (y2 - 8) + " " + x + " " + y2 + '"/>';
+      const dir = x < 180 ? 1 : -1;
+      s += '<path class="rw-tip" d="M' + x + " " + y2 + "l" + (-12 * dir) + " -2l5 -9z" + '"/><text class="rw-op" x="' + tx + '" y="' + ((y1 + y2) / 2 + 6) + '">' + rwEsc(label) + "</text>"; });
+  });
+  return s + "</svg>";
+}
+// Percent strip: whole = 100 %, the coloured part = p %.
+function rwBar([pct, whole, part]) {
+  const max = Math.max(100, pct), w = 320 * 100 / max, pw = 320 * pct / max;
+  let s = '<svg class="rw-pic" viewBox="0 0 360 112" role="img" aria-label="' + rwEsc(whole + ", " + part) + '">';
+  s += '<text class="rw-v" x="' + (20 + w / 2) + '" y="18">' + rwEsc(whole) + "</text>";
+  s += '<rect class="rw-whole" x="20" y="30" width="' + w + '" height="36"/><rect class="rw-part" x="20" y="30" width="' + pw + '" height="36"/><rect class="rw-frame" fill="none" x="20" y="30" width="' + w + '" height="36"/>';
+  if (pct > 100) s += '<path class="rw-cut" d="M' + (20 + w) + ' 24V72"/>';
+  s += '<path class="rw-frame" fill="none" d="M20 72v8h' + pw + 'v-8"/><text class="rw-v" x="' + Math.min(250, Math.max(110, 20 + pw / 2)) + '" y="102">' + rwEsc(part) + "</text>";
+  return s + "</svg>";
+}
+// Little boxes: all possible results, the favourable ones coloured.
+function rwCells([total, good, caption]) {
+  const cols = total <= 12 ? total : total <= 20 ? 10 : total === 32 ? 8 : total === 36 ? 6 : total === 37 ? 10 : total === 15 ? 5 : total === 30 ? 10 : 10;
+  const size = Math.min(30, Math.floor(320 / cols) - 4), rows = Math.ceil(total / cols), H = rows * (size + 4) + 36, x0 = (360 - cols * (size + 4)) / 2;
+  let s = '<svg class="rw-pic" viewBox="0 0 360 ' + H + '" role="img" aria-label="' + rwEsc(good + " von " + total + " Kästchen sind günstig") + '">';
+  for (let i = 0; i < total; i++) s += '<rect class="' + (i < good ? "rw-part" : "rw-whole") + ' rw-frame" x="' + (x0 + (i % cols) * (size + 4)) + '" y="' + (4 + Math.floor(i / cols) * (size + 4)) + '" width="' + size + '" height="' + size + '" rx="4"/>';
+  return s + '<text class="rw-v" x="180" y="' + (H - 8) + '">' + rwEsc(caption || good + " von " + total + " sind günstig") + "</text></svg>";
+}
+// Wheel: one sector of the full circle (360°).
+function rwWheel([deg, caption]) {
+  const a = (deg - 90) * Math.PI / 180, x = 180 + 62 * Math.cos(a), y = 74 + 62 * Math.sin(a);
+  return '<svg class="rw-pic" viewBox="0 0 360 170" role="img" aria-label="' + rwEsc(caption) + '"><circle class="rw-whole rw-frame" cx="180" cy="74" r="62"/><path class="rw-part rw-frame" d="M180 74V12A62 62 0 ' + (deg > 180 ? 1 : 0) + " 1 " + x.toFixed(1) + " " + y.toFixed(1) + 'Z"/><text class="rw-v" x="180" y="162">' + rwEsc(caption) + "</text></svg>";
+}
+function rwStep(step, n) {
+  const s = typeof step === "string" ? { t: step } : Array.isArray(step) ? { t: step[0], c: step[1] } : step;
+  return '<li class="rw-step"><span class="rw-n">' + n + '</span><div class="rw-body">' + (s.t ? "<p>" + s.t + "</p>" : "") + (s.c ? '<div class="rw-calc">' + [].concat(s.c).join("<br>") + "</div>" : "") +
+    (s.d ? rwDreisatz(s.d) : "") + (s.bar ? rwBar(s.bar) : "") + (s.cells ? rwCells(s.cells) : "") + (s.wheel ? rwWheel(s.wheel) : "") + "</div></li>";
+}
+function rwCard(m) {
+  return '<div class="rw-card"><div><b>🔎 Daran erkennst du es</b><span>' + m.see + "</span></div><div><b>🧮 So rechnest du immer</b><span>" + m.how + "</span></div></div>";
+}
+function solveHTML(q, all) {
+  const so = q.solve; if (!so) return "";
+  const m = (T.muster || {})[so.m];
+  let h = '<section class="rw' + (all || so.steps.length < 2 ? " rw-all" : "") + '" aria-label="Rechenweg">';
+  if (m) h += '<h3>Aufgabentyp: ' + m.name + "</h3>" + rwCard(m);
+  h += '<h3>📝 Rechenweg Schritt für Schritt</h3><ol class="rw-paper">' + so.steps.map((x, i) => rwStep(x, i + 1)).join("") + "</ol>";
+  if (!all && so.steps.length > 1) h += '<div class="rw-actions"><button type="button" class="btn primary" data-rw="next">Nächster Schritt ▶</button><button type="button" class="btn ghost" data-rw="all">Alle Schritte zeigen</button></div>';
+  h += '<div class="rw-end">' + (so.trick ? '<p class="rw-trick"><b>⚡ Schnell-Trick:</b> ' + so.trick + "</p>" : "") + (so.probe ? '<p class="rw-probe"><b>✅ Probe:</b> ' + so.probe + "</p>" : "") + "</div>";
+  return h + "</section>";
+}
+// reveal one step after the other
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-rw]"); if (!b) return;
+  const box = b.closest(".rw"), steps = [...box.querySelectorAll(".rw-step")];
+  const hidden = steps.filter((s, i) => i > 0 && !s.classList.contains("on"));
+  (b.dataset.rw === "all" ? hidden : hidden.slice(0, 1)).forEach(s => s.classList.add("on"));
+  if (steps.filter((s, i) => i > 0 && !s.classList.contains("on")).length === 0) box.classList.add("rw-all");
+});
+// the cheat sheet for the learning part: every pattern of this test
+function musterHTML() {
+  return Object.values(T.muster || {}).map(m => '<div class="rw-sheet"><h4>' + m.name + "</h4>" + rwCard(m) + (m.ex ? '<div class="rw"><ol class="rw-paper rw-mini">' + rwStep(m.ex, "Bsp") + "</ol></div>" : "") + "</div>").join("");
+}
+
 // ---------- learning part (optional): window.TEST.learn = [{title, intro, words, phrases, dialog, tip}] ----------
 // words / phrases: [[foreign, German, note?]]; dialog: [[who, foreign, German]]. Shown before the test; the test has a button back to it.
 const TEST_PARTS = ["#pos", "#qcard", "#endcard", "#restart", "#printBlank"].map(s => $(s)).map(el => el.closest(".progress") || (el.id === "restart" ? el.parentElement : el.id === "printBlank" ? el.closest(".print-tools") : el));
@@ -202,6 +278,7 @@ function learnHTML() {
     if (s.audio) h += '<div class="learn-audio"><span>🎧 ' + (T.ui === "en" ? "Listen to this part" : "Diesen Teil anhören") + '</span><audio controls preload="none" src="' + esc(s.audio) + '"></audio></div>';
     if (s.intro) h += "<p>" + s.intro + "</p>";
     if (s.checklist && T.checklist) h += checklistHTML(false);
+    if (s.muster && T.muster) h += musterHTML();
     if (s.words && s.words.length) h += "<h3>" + esc(L.words) + "</h3>" + lrows(s.words);
     if (s.phrases && s.phrases.length) h += "<h3>" + esc(L.phrases) + "</h3>" + lrows(s.phrases);
     if (s.dialog && s.dialog.length) h += "<h3>" + esc(L.dialog) + '</h3><div class="dialog">' + s.dialog.map(d => '<div class="dl"><b>' + esc(d[0]) + '</b><div><div class="fx">' + d[1] + sayBtn(d[1]) + '</div><div class="tr">' + d[2] + "</div></div></div>").join("") + "</div>";
@@ -339,7 +416,7 @@ function check() {
     if (!typed && !ink.length) return shake($("#pad"));
     $("#answer").disabled = true;
     $("#fb").hidden = false; $("#fb").className = "fb near";
-    $("#fb").innerHTML = '<b>' + esc(L.solution) + ':</b><div>' + (q.sample || q.explain || '') + '</div><div class="actions"><button class="btn primary" id="selfYes">' + esc(L.selfYes) + '</button><button class="btn" id="selfNo">' + esc(L.selfNo) + '</button></div>';
+    $("#fb").innerHTML = '<b>' + esc(L.solution) + ':</b><div>' + (q.sample || q.explain || '') + '</div>' + solveHTML(q) + '<div class="actions"><button class="btn primary" id="selfYes">' + esc(L.selfYes) + '</button><button class="btn" id="selfNo">' + esc(L.selfNo) + '</button></div>';
     $("#selfYes").onclick = () => finish(true); $("#selfNo").onclick = () => finish(false);
     $("#checkBtn").hidden = true; $("#hintBtn").hidden = true; $("#skipBtn").hidden = true;
     return;
@@ -404,6 +481,7 @@ function finish(ok, given, how) {
   if (q.type === "num" || q.type === "text" || q.type === "open") { $("#answer").disabled = true; }
   if (q.explain) body += '<div class="explain">' + q.explain + "</div>";
   if (q.explainFig) body += '<div class="figure">' + graph(q.explainFig) + "</div>";
+  if (q.solve) body += solveHTML(q);
   const fb = $("#fb"); fb.hidden = false; fb.className = "fb " + (ok ? "good" : "bad");
   fb.innerHTML = '<span class="verdict">' + head + "</span>" + body;
   mount();
@@ -556,7 +634,7 @@ function printTest(mode) {
     const writing = !key ? '<div class="sheet-space ' + grid + '" style="height:' + (q.printHeight || (grid === "grid" ? 115 : q.type === "open" ? 125 : 62)) + 'px">' + (worked ? inkSVG(ink[i]) : "") + '</div>' : "";
     const typed = worked && drafts[i] ? '<p class="sheet-typed">' + esc(drafts[i]) + '</p>' : "";
     h += '<article class="sheet-question"><h2>' + (number + 1) + '. ' + q.prompt + '</h2>' + (q.sub ? '<p>' + q.sub + '</p>' : "") + fig + choices + typed + writing +
-      (key ? '<div class="sheet-solution"><b>' + esc(L.solution) + ':</b> ' + printAnswer(q) + (q.explain && q.type !== "open" ? '<div class="sheet-explain">' + q.explain + '</div>' : "") + '</div>' : "") + '</article>';
+      (key ? '<div class="sheet-solution"><b>' + esc(L.solution) + ':</b> ' + printAnswer(q) + (q.explain && q.type !== "open" ? '<div class="sheet-explain">' + q.explain + '</div>' : "") + solveHTML(q, true) + '</div>' : "") + '</article>';
   });
   printSheet.innerHTML = h;
   document.body.classList.add("printing-test");
