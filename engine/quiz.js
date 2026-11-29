@@ -598,7 +598,12 @@ document.addEventListener("keydown", e => {
 });
 
 const saved = store.get(KEY + ":state", null);
-if (saved && saved.n === QS.length && saved.i < saved.order.length && saved.i > 0) { S = saved; $("#resumed").hidden = false; render(); }
+if (!QS.length && T.learn && T.learn.length) {   // guide only: no questions, so no test buttons
+  learnBox.hidden = false; TEST_PARTS.forEach(el => { if (el) el.hidden = true; }); $("#resumed").hidden = true;
+  learnBox.querySelectorAll("[data-go]").forEach(b => b.remove());
+  learnBox.querySelectorAll(".learn-bar").forEach(b => { if (!b.children.length) b.remove(); });
+}
+else if (saved && saved.n === QS.length && saved.i < saved.order.length && saved.i > 0) { S = saved; $("#resumed").hidden = false; render(); }
 else if (T.learn && T.learn.length) showLearn(true);
 else newRun();
 })();

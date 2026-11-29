@@ -105,7 +105,7 @@ function renderList() {
     subjects.forEach(s => {
       if (s) h += '<div class="subj">' + esc(s) + "</div>";
       h += '<div class="tests">' + tests.filter(t => t.subject === s).map(t =>
-        '<a class="test" href="' + esc(t.path) + '"><b>' + esc(t.title) + "</b>" + (t.desc ? '<span class="small">' + esc(t.desc) + "</span>" : "") + lastText(t.path) + "</a>").join("") + "</div>";
+        '<a class="test" href="' + esc(t.path) + '"><b>' + esc(t.title) + "</b>" + (t.desc ? '<span class="small">' + esc(t.desc) + "</span>" : "") + (t.guide ? "" : lastText(t.path)) + "</a>").join("") + "</div>";
     });
     L.insertAdjacentHTML("beforeend", h + "</section>");
   });

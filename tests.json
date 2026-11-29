@@ -1,6 +1,6 @@
 {
- "version": "fd904fd149",
- "built": "29.11.2026 14:16",
+ "version": "c313ee0293",
+ "built": "29.11.2026 15:03",
  "tests": [
   {
    "path": "tests/kl7/biologie-wirbellose.html",
@@ -8,6 +8,7 @@
    "area": "kl7",
    "subject": "Biologie",
    "desc": "Regenwurm S. 24–26 · Weinbergschnecke S. 28–30 · Honigbiene S. 32–33 · Atmung/Kreislauf (Heft) · 136 Fragen",
+   "guide": false,
    "order": 20
   },
   {
@@ -16,6 +17,7 @@
    "area": "kl7",
    "subject": "Englisch",
    "desc": "Access 3 · S. 274–276 · 60 Wörter, Deutsch → Englisch, mit Lernkartei",
+   "guide": false,
    "order": 100
   },
   {
@@ -24,6 +26,7 @@
    "area": "kl7",
    "subject": "Erdkunde BiLi",
    "desc": "Tectonic plates, earthquakes, volcanoes, tsunamis and English vocabulary · 125 questions",
+   "guide": false,
    "order": 15
   },
   {
@@ -32,6 +35,7 @@
    "area": "kl7",
    "subject": "Erdkunde BiLi",
    "desc": "English vocabulary, global grid, solstices and time zones · 120 questions",
+   "guide": false,
    "order": 20
   },
   {
@@ -40,6 +44,7 @@
    "area": "kl7",
    "subject": "Mathe",
    "desc": "Proportional, antiproportional, Dreisatz, Graphen zeichnen und ablesen · 22 Aufgaben",
+   "guide": false,
    "order": 10
   },
   {
@@ -48,6 +53,7 @@
    "area": "kl7",
    "subject": "Mathe",
    "desc": "Zufallsexperiment, Ergebnis und Ereignis, relative Häufigkeit, Gesetz der großen Zahlen, Laplace-Regel, Summen- und Komplementärregel · nach „Ich kann …“-Bogen · 65 Aufgaben",
+   "guide": false,
    "order": 20
   },
   {
@@ -56,6 +62,7 @@
    "area": "kl7",
    "subject": "Mathe",
    "desc": "Prozentwert, Prozentsatz, Grundwert, prozentuale Veränderungen, Zinsen · nach „Ich kann …“-Bogen · 51 Aufgaben",
+   "guide": false,
    "order": 30
   },
   {
@@ -63,7 +70,8 @@
    "title": "Cumulonimbus",
    "area": "kl7",
    "subject": "Presentations",
-   "desc": "How to give a great 60-minute free talk, cumulonimbus facts from the school book, a model talk and a self-test",
+   "desc": "How to give a great 60-minute free talk, cumulonimbus facts from the school book, and a model talk",
+   "guide": true,
    "order": 200
   }
  ]
