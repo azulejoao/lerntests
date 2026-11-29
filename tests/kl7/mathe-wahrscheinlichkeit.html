@@ -31,6 +31,11 @@ const sumTable = (() => {
   return '<div class="tblwrap">' + h + '</table></div>';
 })();
 
+// Werte, die mehrere Aufgaben brauchen: jede dieser Aufgaben zeigt ihre Tabelle selbst, nichts muss gemerkt werden.
+// zwei Blöcke, damit auf dem iPhone alle sechs Werte ohne Wischen sichtbar sind
+const legoWerte = { head: ["Augenzahl", "1", "2", "3"], rows: [["P", "0,48", "0,06", "0,06"], ["<b>Augenzahl</b>", "<b>4</b>", "<b>5</b>", "<b>6</b>"], ["P", "0,28", "0,06", "0,06"]] };
+const laptopWerte = { head: ["Defekt im …", "Wahrscheinlichkeit"], rows: [["1. Jahr", "0,02"], ["2. Jahr", "0,05"], ["3. Jahr", "0,12"], ["4. Jahr", "0,37"], ["5. Jahr", "0,31"], ["6. Jahr oder später", "0,13"]] };
+
 window.TEST = {
   key: "mathe-wahrscheinlichkeit-v1",
   title: "Zufall und Wahrscheinlichkeit",
@@ -170,25 +175,25 @@ window.TEST = {
       explain: "<p>100 % − 75 % = 25 %. 25 % : 3 ≈ <b>8,33 %</b>. Probe: 75 % + 3 · 8,33 % ≈ 100 %.</p>" },
     { part: "W4 · Summenregel", type: "table", prompt: "Lego-Vierer als Würfel. Fehlt eine Wahrscheinlichkeit? Ergänze.",
       fig: { img: "../../media/mathe/lego-vierer.svg", alt: "Lego-Vierer" },
-      table: { head: ["Augenzahl", "1", "2", "3", "4", "5", "6"], rows: [["P", "0,48", "0,06", "0,06", { a: 0.28, show: "0,28" }, "0,06", "0,06"]] },
+      table: { head: ["Augenzahl", "1", "2", "3"], rows: [["P", "0,48", "0,06", "0,06"], ["<b>Augenzahl</b>", "<b>4</b>", "<b>5</b>", "<b>6</b>"], ["P", { a: 0.28, show: "0,28" }, "0,06", "0,06"]] },
       hint: "Alle zusammen ergeben 1.",
       explain: "<p>1 − 0,48 − 0,06 − 0,06 − 0,06 − 0,06 = <b>0,28</b>. Das ist kein Laplace-Experiment: Die 1 (auf der Unterseite) kommt viel öfter als die anderen.</p>" },
-    { part: "W4 · Summenregel", type: "mc", prompt: "Lego-Vierer: P(1) = 0,48 · P(2) = 0,06 · P(3) = 0,06 · P(4) = 0,28 · P(5) = 0,06 · P(6) = 0,06.", sub: "Sebastian setzt auf eine ungerade Zahl, Philine auf eine gerade. Wer ist im Vorteil?",
+    { part: "W4 · Summenregel", type: "mc", prompt: "Lego-Vierer als Würfel. Die Wahrscheinlichkeiten stehen in der Tabelle.", table: legoWerte, sub: "Sebastian setzt auf eine ungerade Zahl, Philine auf eine gerade. Wer ist im Vorteil?",
       options: ["Sebastian (60 % zu 40 %)", "Philine (60 % zu 40 %)", "Keiner, beide haben 50 %"], answer: 0,
       hint: "Summenregel: P(ungerade) = P(1) + P(3) + P(5).",
       explain: "<p>P(ungerade) = 0,48 + 0,06 + 0,06 = <b>0,60 = 60 %</b>.<br>P(gerade) = 0,06 + 0,28 + 0,06 = 0,40 = 40 %. Sebastian ist im Vorteil.</p>" },
-    { part: "W4 · Summenregel", type: "num", prompt: "Lego-Vierer (Werte wie eben).", sub: "Wie groß ist P(Primzahl)? Gib das Ergebnis in Prozent an.",
+    { part: "W4 · Summenregel", type: "num", prompt: "Lego-Vierer als Würfel. Die Wahrscheinlichkeiten stehen in der Tabelle.", table: legoWerte, sub: "Wie groß ist P(Primzahl)? Gib das Ergebnis in Prozent an.",
       answer: 18, unit: "%",
       hint: "Primzahlen haben genau zwei Teiler. 1 ist keine Primzahl.",
       explain: "<p>Primzahlen auf dem Würfel: 2, 3, 5. P = 0,06 + 0,06 + 0,06 = 0,18 = <b>18 %</b>.</p>" },
-    { part: "W4 · Summenregel", type: "num", prompt: "Lego-Vierer (Werte wie eben).", sub: "Wie groß ist P(mindestens 3)? In Prozent.",
+    { part: "W4 · Summenregel", type: "num", prompt: "Lego-Vierer als Würfel. Die Wahrscheinlichkeiten stehen in der Tabelle.", table: legoWerte, sub: "Wie groß ist P(mindestens 3)? In Prozent.",
       answer: 46, unit: "%",
       hint: "„Mindestens 3“ heißt 3, 4, 5 oder 6.",
       explain: "<p>P(3) + P(4) + P(5) + P(6) = 0,06 + 0,28 + 0,06 + 0,06 = 0,46 = <b>46 %</b>.</p>" },
-    { part: "W4 · Summenregel", type: "num", prompt: "Defekt eines Laptops im Jahr: 1. Jahr 0,02 · 2. Jahr 0,05 · 3. Jahr 0,12 · 4. Jahr 0,37 · 5. Jahr 0,31 · 6. Jahr oder später 0,13.", sub: "Wie wahrscheinlich geht der Laptop in den <b>ersten drei Jahren</b> kaputt? In Prozent.",
+    { part: "W4 · Summenregel", type: "num", prompt: "Die Tabelle zeigt, mit welcher Wahrscheinlichkeit ein Laptop in welchem Jahr kaputtgeht.", table: laptopWerte, sub: "Wie wahrscheinlich geht der Laptop in den <b>ersten drei Jahren</b> kaputt? In Prozent.",
       answer: 19, unit: "%",
       explain: "<p>P = 0,02 + 0,05 + 0,12 = 0,19 = <b>19 %</b>.</p>" },
-    { part: "W4 · Summenregel", type: "num", prompt: "Gleicher Laptop.", sub: "Wie wahrscheinlich hält er die ersten vier Jahre durch (Defekt frühestens im 5. Jahr)? In Prozent.",
+    { part: "W4 · Summenregel", type: "num", prompt: "Die Tabelle zeigt, mit welcher Wahrscheinlichkeit ein Laptop in welchem Jahr kaputtgeht.", table: laptopWerte, sub: "Wie wahrscheinlich hält er die ersten vier Jahre durch (Defekt frühestens im 5. Jahr)? In Prozent.",
       answer: 44, unit: "%",
       hint: "Welche Jahre gehören dazu? Das 5. Jahr und „6. Jahr oder später“.",
       explain: "<p>P = 0,31 + 0,13 = 0,44 = <b>44 %</b>. Probe mit dem Gegenereignis: 1 − (0,02 + 0,05 + 0,12 + 0,37) = 1 − 0,56 = 0,44.</p>" },
@@ -264,7 +269,7 @@ window.TEST = {
     { part: "W2 · Relative Häufigkeit & erwartete Anzahl", type: "num", prompt: "Bei einer Fahrkartenkontrolle von 200 Fahrgästen hatten 8 keinen Fahrschein.", sub: "Schätze die Wahrscheinlichkeit, dass ein kontrollierter Fahrgast „Schwarzfahrer“ ist. In Prozent.",
       answer: 4, unit: "%",
       explain: "<p>Relative Häufigkeit als Schätzwert: 8/200 = 4/100 = 0,04 = <b>4 %</b>.</p>" },
-    { part: "W2 · Relative Häufigkeit & erwartete Anzahl", type: "num", prompt: "Gleiche Kontrolle: 4 % Schwarzfahrer.", sub: "Mit wie vielen Schwarzfahrern ist bei 100 000 kontrollierten Fahrgästen im Jahr etwa zu rechnen?",
+    { part: "W2 · Relative Häufigkeit & erwartete Anzahl", type: "num", prompt: "Bei Fahrkartenkontrollen sind 4 % der Fahrgäste Schwarzfahrer.", sub: "Mit wie vielen Schwarzfahrern ist bei 100 000 kontrollierten Fahrgästen im Jahr etwa zu rechnen?",
       answer: 4000, unit: "Schwarzfahrer",
       explain: "<p>100 000 · 0,04 = <b>4000</b> Schwarzfahrer.</p>" },
     { part: "W4 · Summenregel", type: "table", prompt: "2017 gab es 136,3 Mio. zahlende Nutzer von Musik-Streamingdiensten: Spotify 54,52 Mio. · Apple Music 25,897 Mio. · Amazon Music 16,356 Mio. · Andere 39,527 Mio. Jemand wird zufällig getroffen. Wie wahrscheinlich ist es …", sub: "Runde auf ganze Prozent.",
@@ -288,7 +293,7 @@ window.TEST = {
       fig: { img: "../../media/mathe/rad-acht-felder.svg", alt: "Glücksrad mit 8 gleich großen Feldern" },
       answer: 37.5, tol: 0.05, unit: "%", show: "37,5 %", hint: "Zähle die roten Felder.",
       explain: "<p>3 von 8 gleich großen Feldern sind rot: 3/8 = <b>37,5 %</b>.</p>" },
-    { part: "W3 · Sachsituationen & Glücksräder", type: "num", prompt: "Gleiches Glücksrad mit 8 gleich großen Feldern.", sub: "P(blau oder gelb)? In Prozent, mit Nachkommastelle.",
+    { part: "W3 · Sachsituationen & Glücksräder", type: "num", prompt: "Dieses Glücksrad hat 8 gleich große Felder.", sub: "P(blau oder gelb)? In Prozent, mit Nachkommastelle.",
       fig: { img: "../../media/mathe/rad-acht-felder.svg", alt: "Glücksrad mit 8 gleich großen Feldern" },
       answer: 62.5, tol: 0.05, unit: "%", show: "62,5 %",
       explain: "<p>4 blaue und 1 gelbes Feld: 5/8 = <b>62,5 %</b>. Probe: 100 % − 37,5 % (rot).</p>" },
