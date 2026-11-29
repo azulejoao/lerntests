@@ -44,6 +44,7 @@ details.help ol{margin:8px 0 0;padding-left:20px}
 </head>
 <body>
 <div class="wrap">
+  <nav class="jumpbar" id="jumpbar" aria-label="Fächer"></nav>
   <header>
     <span class="eyebrow">Funktioniert auch ohne Internet</span>
     <h1>Lerntests</h1>
@@ -95,10 +96,17 @@ function lastText(path) {
   const pct = Math.round(100 * r.p / r.m), d = new Date(r.t);
   return '<span class="last">Zuletzt: ' + pct + ' % · ' + d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }) + "</span>";
 }
+// The chosen subject lives in the address (#area/subject), so "back" and the buttons inside a test work too.
+function picked() {
+  let k = ""; try { k = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
+  return DATA.tests.some(t => Hub.key(t) === k) ? k : "";
+}
 function renderList() {
   const L = $("#list"); L.innerHTML = "";
-  AREAS.filter(a => shown.includes(a.id)).forEach(a => {
-    const tests = DATA.tests.filter(t => t.area === a.id);
+  const only = picked();
+  Hub.drawNav($("#jumpbar"), DATA.tests, only, "Alle");
+  AREAS.filter(a => only ? only.indexOf(a.id + "/") === 0 : shown.includes(a.id)).forEach(a => {
+    const tests = DATA.tests.filter(t => t.area === a.id && (!only || Hub.key(t) === only));
     let h = '<section class="area"><div class="area-head"><h2>' + esc(a.name) + "</h2>" + (a.note ? '<p class="small">' + esc(a.note) + "</p>" : "") + "</div>";
     if (!tests.length) h += '<div class="empty">' + esc(a.empty || "Noch keine Tests.") + '</div>';
     const subjects = [...new Set(tests.map(t => t.subject))];
@@ -134,6 +142,12 @@ if ("serviceWorker" in navigator) {
     if (hadVersion && !done) location.reload(); else setTimeout(checkOffline, 300);
   });
 }
+window.addEventListener("hashchange", () => { renderList(); window.scrollTo({ top: 0 }); });
+$("#jumpbar").addEventListener("click", e => {   // "Alle": drop the #… from the address
+  const a = e.target.closest(".jump");
+  if (a && !a.dataset.key) { e.preventDefault(); history.pushState(null, "", location.pathname + location.search); renderList(); window.scrollTo({ top: 0 }); }
+});
+window.addEventListener("popstate", renderList);
 window.addEventListener("pageshow", renderList);   // refresh "last score" when coming back from a test
 </script>
 </body>
