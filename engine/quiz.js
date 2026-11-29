@@ -273,8 +273,12 @@ const lrows = list => '<table class="learn-t"><tbody>' + list.map(r => '<tr><td 
 function learnHTML() {
   const top = '<div class="learn-bar"><button class="btn primary" data-go="test">' + esc(L.learnGo) + ' →</button><button class="btn ghost" id="hideTr" aria-pressed="false">' + esc(L.hideTr) + "</button></div>";
   let h = '<span class="eyebrow">' + esc(L.learnEyebrow) + "</span>" + top;
-  T.learn.forEach((s, i) => {
-    if (s.group && s.group !== (T.learn[i - 1] || {}).group) h += '<h2 class="learn-group">' + esc(s.group) + "</h2>";
+  // optional T.versions = [{id, label, sub}]: switch between variants; a section with `ver` shows only in that one
+  const ver = T.versions && (T.versions.some(v => v.id === store.get(KEY + ":ver", "")) ? store.get(KEY + ":ver", "") : T.versions[0].id);
+  if (ver) h += '<div class="ver-switch" role="group" aria-label="Version">' + T.versions.map(v => '<button type="button" data-ver="' + esc(v.id) + '" aria-pressed="' + (v.id === ver) + '"><b>' + esc(v.label) + "</b><span>" + esc(v.sub || "") + "</span></button>").join("") + "</div>";
+  const list = T.learn.filter(s => !s.ver || s.ver === ver);
+  list.forEach((s, i) => {
+    if (s.group && s.group !== (list[i - 1] || {}).group) h += '<h2 class="learn-group">' + esc(s.group) + "</h2>";
     h += '<details class="card learn-sec"' + (i === 0 ? " open" : "") + '><summary><span class="ln">' + (i + 1) + "</span>" + esc(s.title) + '</summary><div class="body">';
     if (s.audio) h += '<div class="learn-audio"><span>🎧 ' + (T.ui === "en" ? "Listen to this part" : "Diesen Teil anhören") + '</span><audio controls preload="none" src="' + esc(s.audio) + '"></audio></div>';
     if (s.intro) h += "<p>" + s.intro + "</p>";
@@ -288,6 +292,10 @@ function learnHTML() {
   });
   return h + '<div class="learn-bar"><button class="btn primary" data-go="test">' + esc(L.learnGo) + " →</button></div>";
 }
+function cleanLearn() {
+  if (!learnBox.querySelector(".tr")) { const hb0 = learnBox.querySelector("#hideTr"); if (hb0) hb0.remove(); }   // nothing to cover
+  if (!(T.questions || []).length) { learnBox.querySelectorAll("[data-go]").forEach(b => b.remove()); learnBox.querySelectorAll(".learn-bar").forEach(b => { if (!b.children.length) b.remove(); }); }   // guide only
+}
 function showLearn(on) {
   learnBox.hidden = !on; TEST_PARTS.forEach(el => { if (el) el.hidden = on; });
   $("#resumed").hidden = true;
@@ -297,11 +305,18 @@ function showLearn(on) {
 if (T.learn && T.learn.length) {
   learnBox.innerHTML = learnHTML();
   learnBox.addEventListener("play", e => learnBox.querySelectorAll("audio").forEach(a => { if (a !== e.target) a.pause(); }), true);   // one recording at a time
-  if (!learnBox.querySelector(".tr")) { const hb0 = learnBox.querySelector("#hideTr"); if (hb0) hb0.remove(); }   // nothing to cover
+  cleanLearn();
   const back = document.createElement("button"); back.className = "btn ghost"; back.textContent = "← " + L.learnBack;
   back.addEventListener("click", () => showLearn(true)); $("#restart").before(back); $("#restart").parentElement.style.cssText = "display:flex;gap:8px;flex-wrap:wrap";
   learnBox.addEventListener("click", e => {
     if (e.target.closest("[data-go]")) return showLearn(false);
+    const vb = e.target.closest("[data-ver]");
+    if (vb) {
+      store.set(KEY + ":ver", vb.dataset.ver);
+      learnBox.querySelectorAll("audio").forEach(a => a.pause());
+      learnBox.innerHTML = learnHTML(); cleanLearn();
+      return;
+    }
     const hb = e.target.closest("#hideTr");
     if (hb) { const on = !learnBox.classList.contains("hide-tr"); learnBox.classList.toggle("hide-tr", on); hb.setAttribute("aria-pressed", on); hb.textContent = on ? L.showTr : L.hideTr; learnBox.querySelectorAll(".tr.shown").forEach(x => x.classList.remove("shown")); return; }
     const tr = e.target.closest(".tr"); if (tr && learnBox.classList.contains("hide-tr")) tr.classList.toggle("shown");
@@ -720,8 +735,7 @@ document.addEventListener("keydown", e => {
 const saved = store.get(KEY + ":state", null);
 if (!QS.length && T.learn && T.learn.length) {   // guide only: no questions, so no test buttons
   learnBox.hidden = false; TEST_PARTS.forEach(el => { if (el) el.hidden = true; }); $("#resumed").hidden = true;
-  learnBox.querySelectorAll("[data-go]").forEach(b => b.remove());
-  learnBox.querySelectorAll(".learn-bar").forEach(b => { if (!b.children.length) b.remove(); });
+  cleanLearn();
 }
 else if (saved && saved.n === QS.length && saved.i < saved.order.length && saved.i > 0) { S = saved; $("#resumed").hidden = false; render(); }
 else if (T.learn && T.learn.length) showLearn(true);

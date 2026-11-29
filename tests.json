@@ -1,6 +1,6 @@
 {
- "version": "dd54d14415",
- "built": "29.11.2026 16:16",
+ "version": "3402bd31a1",
+ "built": "29.11.2026 23:38",
  "tests": [
   {
    "path": "tests/kl7/biologie-wirbellose.html",
@@ -70,7 +70,7 @@
    "title": "Cumulonimbus",
    "area": "kl7",
    "subject": "Presentations",
-   "desc": "How to give a great 60-minute free talk, cumulonimbus facts from the school book, and a model talk",
+   "desc": "Two versions: a 60-second elevator speech or a 60-minute talk about the cumulonimbus cloud",
    "guide": true,
    "order": 200
   }

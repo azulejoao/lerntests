@@ -275,3 +275,11 @@ ul.miss{margin:0;padding-left:18px}
 }
 @media print{.rw-actions{display:none}.rw-step{display:flex}.rw-end{display:flex}.rw-paper{break-inside:auto}.rw-step{break-inside:avoid}}
 #printNote{margin:0;font-size:13.5px;font-weight:700}
+
+/* switch between two versions of a guide (60 seconds / 60 minutes) */
+.ver-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0}
+.ver-switch button{display:flex;flex-direction:column;gap:2px;align-items:center;padding:11px 6px;border-radius:13px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;text-align:center}
+.ver-switch b{font:700 17px/1.25 var(--f-display)}
+.ver-switch span{font-size:13px;color:var(--muted)}
+.ver-switch button[aria-pressed="true"]{background:var(--sign);border-color:var(--sign);color:var(--sign-fg)}
+.ver-switch button[aria-pressed="true"] span{color:inherit;opacity:.85}
