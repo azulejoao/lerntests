@@ -701,7 +701,19 @@ $("#printPart").addEventListener("change", loadPDFs);
 loadPDFs();
 
 // ---------- speech ----------
+let clip;
 function say(text) {
+  // a fixed recording (window.SOUNDS, made by sounds.py) comes first: device speech is often silent on iPhone
+  const rec = window.SOUNDS && window.SOUNDS[text];
+  if (rec) {
+    learnBox.querySelectorAll("audio").forEach(a => a.pause());
+    if (!clip) clip = new Audio();
+    clip.src = rec.audio; clip.play().catch(() => speak(text));
+    return;
+  }
+  speak(text);
+}
+function speak(text) {
   try {
     if (!("speechSynthesis" in window)) return;
     const lang = T.speech || "en-GB", u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = .9;
