@@ -268,7 +268,9 @@ function musterHTML() {
 const TEST_PARTS = ["#pos", "#qcard", "#endcard", "#restart", "#printBlank"].map(s => $(s)).map(el => el.closest(".progress") || (el.id === "restart" ? el.parentElement : el.id === "printBlank" ? el.closest(".print-tools") : el));
 const learnBox = document.createElement("div"); learnBox.id = "learn"; learnBox.className = "learn"; learnBox.hidden = true;
 app.querySelector("header").after(learnBox);
-const sayBtn = t => T.speech ? '<button class="say" data-say="' + esc(strip(t)) + '" aria-label="' + esc(L.listen) + '">🔊</button>' : "";
+// Tests with window.SOUNDS (school): speaker buttons only for words with a recording. Others use the device voice.
+const canSay = t => !window.SOUNDS || !!window.SOUNDS[t];
+const sayBtn = t => T.speech && canSay(strip(t)) ? '<button class="say" data-say="' + esc(strip(t)) + '" aria-label="' + esc(L.listen) + '">🔊</button>' : "";
 const lrows = list => '<table class="learn-t"><tbody>' + list.map(r => '<tr><td class="fx">' + r[0] + sayBtn(r[0]) + (r[2] ? "<small>" + r[2] + "</small>" : "") + '</td><td class="tr">' + r[1] + "</td></tr>").join("") + "</tbody></table>";
 function learnHTML() {
   const top = '<div class="learn-bar"><button class="btn primary" data-go="test">' + esc(L.learnGo) + ' →</button><button class="btn ghost" id="hideTr" aria-pressed="false">' + esc(L.hideTr) + "</button></div>";
@@ -484,7 +486,7 @@ function finish(ok, given, how) {
     if (soft) head += ' <span class="small">' + esc(how === "accent" ? L.accent : L.typo) + " <b>" + esc(q.accept[0]) + "</b></span>";
     if (!ok) body += "<p><b>" + esc(L.solution) + ":</b> " + esc(q.accept[0]) + "</p>";
     const sayText = q.say || (T.speech ? q.accept[0] : "");
-    if (sayText) body += '<p><button class="btn" data-say="' + esc(sayText) + '">' + esc(L.listen) + "</button></p>";
+    if (sayText && canSay(sayText)) body += '<p><button class="btn" data-say="' + esc(sayText) + '">' + esc(L.listen) + "</button></p>";
   }
   if (q.type === "open" && q.sample) body += '<p><b>' + esc(L.solution) + ':</b> ' + q.sample + '</p>';
   if (!ok && given) body += '<p class="small">' + esc(L.yours) + ": „" + esc(given) + "“</p>";
@@ -703,12 +705,12 @@ loadPDFs();
 // ---------- speech ----------
 let clip;
 function say(text) {
-  // a fixed recording (window.SOUNDS, made by sounds.py) comes first: device speech is often silent on iPhone
-  const rec = window.SOUNDS && window.SOUNDS[text];
-  if (rec) {
+  if (window.SOUNDS) {   // fixed recordings only, no device voice
+    const rec = window.SOUNDS[text];
+    if (!rec) return;
     learnBox.querySelectorAll("audio").forEach(a => a.pause());
     if (!clip) clip = new Audio();
-    clip.src = rec.audio; clip.play().catch(() => speak(text));
+    clip.src = rec.audio; clip.play().catch(() => {});
     return;
   }
   speak(text);
