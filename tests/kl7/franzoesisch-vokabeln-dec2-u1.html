@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vokabeltrainer Découvertes 2 Unité 1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one centred column; the question card is a station sign with a yellow platform-edge stripe; the Lernkartei shows as five "Fächer". */
+:root{
+  --bg:#eef2f4; --surface:#ffffff; --ink:#14283a; --muted:#5a6b7a; --line:#d3dce3;
+  --sign:#1b3a57; --sign-fg:#ffffff; --signal:#f2b705; --signal-ink:#3b2c00;
+  --good:#1d7f47; --good-bg:#e2f3e9; --bad:#b8322b; --bad-bg:#fbe7e5; --hint-bg:#fff5d1; --near:#9a6a00;
+  --f-display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-ipa:"Noto Sans", "Lucida Sans Unicode", "Arial Unicode MS", sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1720; --surface:#16222e; --ink:#e6edf2; --muted:#9aaab8; --line:#2a3a48;
+  --sign:#234a70; --sign-fg:#ffffff; --signal:#f5c33b; --signal-ink:#2a1f00;
+  --good:#5fd08f; --good-bg:#16301f; --bad:#ff8a7f; --bad-bg:#3a1e1c; --hint-bg:#352c12; --near:#f2c75c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1720; --surface:#16222e; --ink:#e6edf2; --muted:#9aaab8; --line:#2a3a48;
+  --sign:#234a70; --sign-fg:#ffffff; --signal:#f5c33b; --signal-ink:#2a1f00;
+  --good:#5fd08f; --good-bg:#16301f; --bad:#ff8a7f; --bad-bg:#3a1e1c; --hint-bg:#352c12; --near:#f2c75c; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-direction:column;gap:4px}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(26px,6vw,36px);line-height:1.1;margin:0;text-wrap:balance}
+h2{font-family:var(--f-display);font-weight:700;font-size:22px;margin:0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:2px solid var(--line)}
+.tab{appearance:none;border:0;background:none;color:var(--muted);font:700 15px var(--f-body);padding:10px 12px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--signal)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.seg button{appearance:none;border:0;background:none;color:var(--ink);font:600 14px var(--f-body);padding:8px 12px;cursor:pointer}
+.seg button+button{border-left:1.5px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--sign);color:var(--sign-fg)}
+select,.btn{font:600 14px var(--f-body);color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}
+.btn:hover,select:hover{border-color:var(--muted)}
+.btn.primary{background:var(--sign);color:var(--sign-fg);border-color:var(--sign)}
+.btn.signal{background:var(--signal);color:var(--signal-ink);border-color:var(--signal)}
+.btn.ghost{background:none}
+:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+.progress{display:flex;align-items:center;gap:12px;font-variant-numeric:tabular-nums;font-size:14px;color:var(--muted)}
+.bar{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--sign);width:0;transition:width .3s}
+/* station-sign card */
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+.sign{background:var(--sign);color:var(--sign-fg);padding:18px 20px 16px;display:flex;flex-direction:column;gap:8px}
+.sign .meta{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-size:12px;font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:6px;background:rgba(255,255,255,.16)}
+.prompt{font-family:var(--f-display);font-weight:700;font-size:clamp(22px,5.5vw,32px);line-height:1.2;text-wrap:balance}
+.edge{height:10px;background:repeating-linear-gradient(90deg,var(--signal) 0 26px,var(--sign) 26px 30px)}
+.body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:14px}
+.answer-row{display:flex;gap:8px;flex-wrap:wrap}
+.answer-row input{flex:1 1 220px;min-width:0;font:400 20px var(--f-body);padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.answer-row input:focus{border-color:var(--sign);outline:none}
+.hints{display:flex;flex-wrap:wrap;gap:8px}
+.hints .btn{font-size:13px;padding:6px 10px}
+.hints .btn[disabled]{opacity:.45;cursor:default}
+.hintbox{background:var(--hint-bg);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.hintbox p{margin:0}
+.hintbox b{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:block}
+.letters{font-family:var(--f-ipa);font-size:20px;letter-spacing:.18em}
+.fb{border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.fb.good{background:var(--good-bg)} .fb.bad{background:var(--bad-bg)} .fb.near{background:var(--hint-bg)}
+.fb .verdict{font-weight:700}
+.fb.good .verdict{color:var(--good)} .fb.bad .verdict{color:var(--bad)} .fb.near .verdict{color:var(--near)}
+.solution{display:flex;flex-direction:column;gap:6px}
+.solution .en{font-family:var(--f-display);font-weight:700;font-size:24px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ipa{font-family:var(--f-ipa);font-weight:400;font-size:16px;color:var(--muted)}
+.solution p{margin:0}
+.note{border-left:4px solid var(--bad);padding-left:10px}
+.cog{color:var(--muted);font-size:14px}
+.speak{font-size:13px;padding:4px 10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.mc{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.mc button{text-align:left;font:600 17px var(--f-body);padding:12px 14px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.mc button.right{border-color:var(--good);background:var(--good-bg)}
+.mc button.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.mc button[disabled]{cursor:default}
+/* Lernkartei */
+.kartei{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.fach{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:8px 6px;text-align:center;font-variant-numeric:tabular-nums}
+.fach .n{font-family:var(--f-display);font-weight:800;font-size:22px;line-height:1}
+.fach .l{font-size:11px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.fach.on{border-color:var(--signal);box-shadow:inset 0 -4px 0 var(--signal)}
+.small{font-size:13px;color:var(--muted)}
+.end{display:flex;flex-direction:column;gap:12px}
+.big{font-family:var(--f-display);font-weight:800;font-size:44px;line-height:1}
+ul.miss{margin:0;padding-left:18px}
+/* Merkkästen + Wortliste */
+.box{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.box h3{margin:0;font-family:var(--f-display);font-size:18px;color:var(--sign)}
+:root[data-theme="dark"] .box h3{color:var(--signal)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .box h3{color:var(--signal)}}
+.pairs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 16px}
+.pairs .e{font-weight:700}
+.warn{display:flex;gap:8px;align-items:flex-start}
+.bang{flex:none;background:var(--bad);color:#fff;font-weight:800;border-radius:4px;width:20px;height:20px;display:grid;place-items:center;font-size:13px;margin-top:2px}
+.notes{display:flex;flex-direction:column;gap:8px}
+.tbl{overflow-x:auto;border:1.5px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);position:sticky;top:0;background:var(--surface)}
+td.num{font-variant-numeric:tabular-nums;color:var(--muted)}
+.resetrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media (max-width:480px){.pairs{grid-template-columns:1fr}.pairs .d{margin-bottom:6px}}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.shake{animation:shake .25s}
+</style>
+
+<meta name="hub:area" content="kl7">
+<meta name="hub:subject" content="Französisch">
+<meta name="hub:title" content="Vokabeln Unité 1: La rentrée des amis">
+<meta name="hub:desc" content="Découvertes 2 · S. 174–180 · 112 Wörter mit Eselsbrücken und Aussprache">
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<script src="../../hub.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Découvertes 2 · Unité 1 · Buch S. 174–180 · Deutsch → Französisch</span>
+    <h1>Vokabeltrainer: La rentrée des amis</h1>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-train" aria-selected="true" data-view="train">Üben</button>
+    <button class="tab" role="tab" id="tab-boxes" aria-selected="false" data-view="boxes">Merkkästen</button>
+    <button class="tab" role="tab" id="tab-list" aria-selected="false" data-view="list">Wortliste</button>
+  </nav>
+
+  <!-- TRAIN -->
+  <section id="view-train" class="wrap" style="gap:14px">
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Modus">
+        <button id="m-type" data-mode="type">Schreiben</button>
+        <button id="m-cards" data-mode="cards">Karteikarten</button>
+        <button id="m-mc" data-mode="mc">Auswahl</button>
+      </div>
+      <select id="set" aria-label="Wörter auswählen">
+        <option value="all">Alle Wörter</option>
+                <option value="174">Nur S. 174</option>
+        <option value="175">Nur S. 175</option>
+        <option value="176">Nur S. 176</option>
+        <option value="177">Nur S. 177</option>
+        <option value="178">Nur S. 178</option>
+        <option value="179">Nur S. 179</option>
+        <option value="180">Nur S. 180</option>
+        <option value="weak">Schwache Wörter (Fach 1–2)</option>
+      </select>
+      <button class="btn ghost" id="restart">Neu mischen</button>
+    </div>
+
+    <div class="progress"><span id="pos">1 / 60</span><div class="bar"><span id="barfill"></span></div><span id="pts">0 Punkte</span></div>
+
+    <article class="card" id="qcard">
+      <div class="sign">
+        <div class="meta"><span class="chip" id="c-page">S. 274</span><span class="chip" id="c-pos">Nomen</span></div>
+        <div class="prompt" id="prompt">das Klavier</div>
+      </div>
+      <div class="edge" aria-hidden="true"></div>
+      <div class="body">
+        <div id="typeArea" class="answer-row">
+          <input id="answer" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Französisch eingeben …" aria-label="Übersetzung">
+          <button class="btn primary" id="checkBtn">Prüfen</button>
+        </div>
+        <div id="mcArea" class="mc" hidden></div>
+        <div class="hints" id="hintBtns">
+          <button class="btn" data-hint="hint">Tipp</button>
+          <button class="btn" data-hint="mnemo">Eselsbrücke</button>
+          <button class="btn" data-hint="letters">Anfangsbuchstaben</button>
+          <button class="btn" data-hint="ex">Beispielsatz</button>
+        </div>
+        <div class="hintbox" id="hintbox" hidden></div>
+        <div class="fb" id="fb" hidden></div>
+        <div class="actions">
+          <button class="btn ghost" id="skipBtn">Weiß ich nicht</button>
+          <button class="btn signal" id="flipBtn" hidden>Umdrehen</button>
+          <button class="btn" id="noBtn" hidden>Nicht gewusst</button>
+          <button class="btn primary" id="yesBtn" hidden>Gewusst</button>
+          <button class="btn primary" id="nextBtn" hidden>Weiter</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="card end" id="endcard" hidden>
+      <div class="body end" id="endbody"></div>
+    </article>
+
+    <div>
+      <div class="small" style="margin-bottom:6px">Lernkartei: Richtig (ohne viele Tipps) wandert ein Wort ein Fach weiter, falsch zurück in Fach 1.</div>
+      <div class="kartei" id="kartei"></div>
+    </div>
+  </section>
+
+  <!-- BOXES -->
+  <section id="view-boxes" class="wrap" style="gap:14px" hidden></section>
+
+  <!-- LIST -->
+  <section id="view-list" class="wrap" style="gap:14px" hidden></section>
+</div>
+
+<script id="sounds">window.SOUNDS = {"la rentrée": {"audio": "../../media/words/leda-fr-62bd590bf57c.mp3"}, "Demain, c'est la rentrée.": {"audio": "../../media/words/leda-fr-3fab20483d87.mp3"}, "fini, finie": {"audio": "../../media/words/leda-fr-41050ae0970a.mp3"}, "Le cours est fini.": {"audio": "../../media/words/leda-fr-6af21b32ff5d.mp3"}, "retourner": {"audio": "../../media/words/leda-fr-59f3506aa149.mp3"}, "Lundi, on retourne au collège.": {"audio": "../../media/words/leda-fr-fdf15ec00521.mp3"}, "une salle de cours": {"audio": "../../media/words/leda-fr-f5c21839d058.mp3"}, "La classe est dans la salle de cours 12.": {"audio": "../../media/words/leda-fr-13fa1808c2bb.mp3"}, "l'E P S": {"audio": "../../media/words/leda-fr-cf513ba9435c.mp3"}, "Le mardi, j'ai E.P.S.": {"audio": "../../media/words/leda-fr-b35c72a837ac.mp3"}, "un gymnase": {"audio": "../../media/words/leda-fr-0491d5dbcd84.mp3"}, "Nous faisons du sport dans le gymnase.": {"audio": "../../media/words/leda-fr-ee83a1c7c7f5.mp3"}, "un repas": {"audio": "../../media/words/leda-fr-35d5bbe5e4aa.mp3"}, "À midi, je prends un repas à la cantine.": {"audio": "../../media/words/leda-fr-0f875f51e264.mp3"}, "la nature": {"audio": "../../media/words/leda-fr-a0e6f9584a40.mp3"}, "Ma copine adore la nature.": {"audio": "../../media/words/leda-fr-1d4ffe4b2a61.mp3"}, "une conversation": {"audio": "../../media/words/leda-fr-4069083be621.mp3"}, "J'ai une conversation avec mon prof.": {"audio": "../../media/words/leda-fr-1a68effd3777.mp3"}, "la sixième": {"audio": "../../media/words/leda-fr-cacafd0ff1c9.mp3"}, "Mon frère entre en sixième.": {"audio": "../../media/words/leda-fr-71237ce6003a.mp3"}, "penser à quelqu'un": {"audio": "../../media/words/leda-fr-bb671a2c4938.mp3"}, "Je pense à mes copains.": {"audio": "../../media/words/leda-fr-ff6bf16301c6.mp3"}, "par exemple": {"audio": "../../media/words/leda-fr-ebea868076d3.mp3"}, "J'aime les animaux, par exemple les chats.": {"audio": "../../media/words/leda-fr-7abb2a80a793.mp3"}, "un nouveau, une nouvelle": {"audio": "../../media/words/leda-fr-e1a65c6297ff.mp3"}, "Dans ma classe, il y a un nouveau.": {"audio": "../../media/words/leda-fr-296b9507de2d.mp3"}, "nouveau, nouvel, nouvelle": {"audio": "../../media/words/leda-fr-c4638bfcd29c.mp3"}, "C'est mon nouveau sac.": {"audio": "../../media/words/leda-fr-5ecdeb1ef49b.mp3"}, "un test": {"audio": "../../media/words/leda-fr-e4e3806fc122.mp3"}, "Demain, on a un test de maths.": {"audio": "../../media/words/leda-fr-e59165d55f51.mp3"}, "un résultat": {"audio": "../../media/words/leda-fr-d0e2a1506c27.mp3"}, "J'ai un résultat super.": {"audio": "../../media/words/leda-fr-ff42a98b8c42.mp3"}, "prêt, prête": {"audio": "../../media/words/leda-fr-726c3b01ac4e.mp3"}, "Tu es prête pour le test ?": {"audio": "../../media/words/leda-fr-ef215d4bf45f.mp3"}, "dernier, dernière": {"audio": "../../media/words/leda-fr-ebac9d430685.mp3"}, "La semaine dernière, j'ai eu un test.": {"audio": "../../media/words/leda-fr-2cd430d3c173.mp3"}, "important, importante": {"audio": "../../media/words/leda-fr-e173a2b26dc0.mp3"}, "Le sport est important pour moi.": {"audio": "../../media/words/leda-fr-094f617407b3.mp3"}, "ne pas de": {"audio": "../../media/words/leda-fr-a0a8a3f90fa6.mp3"}, "Je n'ai pas de chien.": {"audio": "../../media/words/leda-fr-07d6c41a4f3b.mp3"}, "apprendre quelque chose": {"audio": "../../media/words/leda-fr-962772d874c4.mp3"}, "J'aime apprendre le français.": {"audio": "../../media/words/leda-fr-d8adb23c8adc.mp3"}, "beaucoup de": {"audio": "../../media/words/leda-fr-fae9bee2105b.mp3"}, "J'ai beaucoup de copines.": {"audio": "../../media/words/leda-fr-cb862a387950.mp3"}, "un devoir": {"audio": "../../media/words/leda-fr-9856279049f5.mp3"}, "J'ai un devoir de français.": {"audio": "../../media/words/leda-fr-629d8f846701.mp3"}, "peu de": {"audio": "../../media/words/leda-fr-5e567672f25d.mp3"}, "J'ai peu de temps.": {"audio": "../../media/words/leda-fr-63f562c0316f.mp3"}, "ne plus de": {"audio": "../../media/words/leda-fr-4717cd2ccb0f.mp3"}, "Je n'ai plus de stylo.": {"audio": "../../media/words/leda-fr-d9b644a55052.mp3"}, "un emploi du temps": {"audio": "../../media/words/leda-fr-ba4179c2daa4.mp3"}, "Voici mon nouvel emploi du temps.": {"audio": "../../media/words/leda-fr-303fbd985596.mp3"}, "un tuyau": {"audio": "../../media/words/leda-fr-357963a0db20.mp3"}, "Tu as un tuyau pour le test ?": {"audio": "../../media/words/leda-fr-727ad477f23d.mp3"}, "un vêtement": {"audio": "../../media/words/leda-fr-9a465a05fab7.mp3"}, "Ce pull, c'est mon vêtement préféré.": {"audio": "../../media/words/leda-fr-0efb42bb30e8.mp3"}, "chic": {"audio": "../../media/words/leda-fr-535b82c80fa2.mp3"}, "Ta robe est très chic.": {"audio": "../../media/words/leda-fr-6534e82f56ce.mp3"}, "arriver en retard": {"audio": "../../media/words/leda-fr-e6652f3b895a.mp3"}, "Je ne veux pas arriver en retard.": {"audio": "../../media/words/leda-fr-3055b4f86f1f.mp3"}, "préféré, préférée": {"audio": "../../media/words/leda-fr-f63eb85a4196.mp3"}, "Le bleu est ma couleur préférée.": {"audio": "../../media/words/leda-fr-a952d8d3e880.mp3"}, "un groupe": {"audio": "../../media/words/leda-fr-e78e47a068a6.mp3"}, "Dans le groupe, il y a cinq élèves.": {"audio": "../../media/words/leda-fr-2ea425123d3d.mp3"}, "une leçon": {"audio": "../../media/words/leda-fr-7acf1298779c.mp3"}, "J'apprends ma leçon.": {"audio": "../../media/words/leda-fr-9d296de273c4.mp3"}, "un carnet de correspondance": {"audio": "../../media/words/leda-fr-3bfa8ea9676b.mp3"}, "Le prof écrit dans mon carnet de correspondance.": {"audio": "../../media/words/leda-fr-65b31cea600e.mp3"}, "numérique": {"audio": "../../media/words/leda-fr-24b3718021d8.mp3"}, "Nous avons un carnet numérique.": {"audio": "../../media/words/leda-fr-a552bb6ee824.mp3"}, "en ligne": {"audio": "../../media/words/leda-fr-84b3c2608248.mp3"}, "Je parle avec ma copine en ligne.": {"audio": "../../media/words/leda-fr-3c8ed2f10c7f.mp3"}, "un cousin, une cousine": {"audio": "../../media/words/leda-fr-88a39c55ce6d.mp3"}, "Voilà ma cousine Emma.": {"audio": "../../media/words/leda-fr-ba7b5f50f972.mp3"}, "le surf": {"audio": "../../media/words/leda-fr-bf951a7ccc93.mp3"}, "Mon cousin fait du surf.": {"audio": "../../media/words/leda-fr-10087bd56e4e.mp3"}, "espérer": {"audio": "../../media/words/leda-fr-fa35ed042e89.mp3"}, "J'espère que tu vas bien.": {"audio": "../../media/words/leda-fr-e4b52373b9a7.mp3"}, "que": {"audio": "../../media/words/leda-fr-57b5ca459ef8.mp3"}, "Je pense que c'est bien.": {"audio": "../../media/words/leda-fr-6f4f7ca78ddf.mp3"}, "être en forme": {"audio": "../../media/words/leda-fr-fc08e0d523d5.mp3"}, "Aujourd'hui, je suis en forme.": {"audio": "../../media/words/leda-fr-73989b6808e2.mp3"}, "trouver que": {"audio": "../../media/words/leda-fr-4dbf11a4ede8.mp3"}, "Je trouve que c'est cool.": {"audio": "../../media/words/leda-fr-6707dc1b0ac8.mp3"}, "avoir l'air": {"audio": "../../media/words/leda-fr-4e0a03d9d3dc.mp3"}, "Tu as l'air content.": {"audio": "../../media/words/leda-fr-a0b89f03b775.mp3"}, "pouvoir": {"audio": "../../media/words/leda-fr-3db01bf62ab6.mp3"}, "Je veux pouvoir parler français.": {"audio": "../../media/words/leda-fr-be1a4de3af16.mp3"}, "la viande": {"audio": "../../media/words/leda-fr-025aee41638f.mp3"}, "Je ne mange pas de viande.": {"audio": "../../media/words/leda-fr-36245159fa21.mp3"}, "vouloir": {"audio": "../../media/words/leda-fr-1623eb89b057.mp3"}, "Il faut vouloir apprendre.": {"audio": "../../media/words/leda-fr-296f2e587cfe.mp3"}, "si": {"audio": "../../media/words/leda-fr-7dd9b3388122.mp3"}, "Si tu veux, on va au cinéma.": {"audio": "../../media/words/leda-fr-f05fdc743a93.mp3"}, "horrible": {"audio": "../../media/words/leda-fr-b41a364b8d2e.mp3"}, "Quelle histoire horrible !": {"audio": "../../media/words/leda-fr-150cf114b08c.mp3"}, "un animal, des animaux": {"audio": "../../media/words/leda-fr-f3990e5e6228.mp3"}, "Le chat est un animal.": {"audio": "../../media/words/leda-fr-b47e282421c0.mp3"}, "triste": {"audio": "../../media/words/leda-fr-f47590ee586a.mp3"}, "Léa est triste.": {"audio": "../../media/words/leda-fr-5888d3616d6d.mp3"}, "la colère": {"audio": "../../media/words/leda-fr-efa319c0d6d2.mp3"}, "La colère n'est pas une bonne idée.": {"audio": "../../media/words/leda-fr-4ecb1e30d150.mp3"}, "être en colère": {"audio": "../../media/words/leda-fr-0ee9b24163f6.mp3"}, "Je ne veux pas être en colère.": {"audio": "../../media/words/leda-fr-7a14abb2c01b.mp3"}, "un look": {"audio": "../../media/words/leda-fr-adbf1a226fae.mp3"}, "J'aime ton look.": {"audio": "../../media/words/leda-fr-e001e391231c.mp3"}, "surtout": {"audio": "../../media/words/leda-fr-0f30b9e1c2ba.mp3"}, "J'aime le sport, surtout le foot.": {"audio": "../../media/words/leda-fr-34daafc38519.mp3"}, "une chaussure": {"audio": "../../media/words/leda-fr-50905fe2c2c6.mp3"}, "Où est ma chaussure ?": {"audio": "../../media/words/leda-fr-f3bc566d3b8c.mp3"}, "beau, bel, belle": {"audio": "../../media/words/leda-fr-6785828a6139.mp3"}, "Quel beau pull !": {"audio": "../../media/words/leda-fr-a8e651de5ccf.mp3"}, "top": {"audio": "../../media/words/leda-fr-af2c7b4ca07a.mp3"}, "Ton idée est top !": {"audio": "../../media/words/leda-fr-c2da4914e2c3.mp3"}, "un travail, des travaux": {"audio": "../../media/words/leda-fr-c2744ec4096c.mp3"}, "Ma mère a beaucoup de travail.": {"audio": "../../media/words/leda-fr-1a55fb9b3a2b.mp3"}, "un ingénieur du son": {"audio": "../../media/words/leda-fr-c8ad70ae8e89.mp3"}, "Mon oncle est ingénieur du son.": {"audio": "../../media/words/leda-fr-6d551fc9833b.mp3"}, "un sentiment": {"audio": "../../media/words/leda-fr-946e8a34db38.mp3"}, "La joie est un sentiment.": {"audio": "../../media/words/leda-fr-5e0a2f6f4518.mp3"}, "dommage": {"audio": "../../media/words/leda-fr-8eb58f40521c.mp3"}, "C'est dommage !": {"audio": "../../media/words/leda-fr-4658faff3bde.mp3"}, "préférer quelque chose": {"audio": "../../media/words/leda-fr-afae53f42000.mp3"}, "Tu vas préférer ce film.": {"audio": "../../media/words/leda-fr-5f335bce7192.mp3"}, "l'histoire-géo": {"audio": "../../media/words/leda-fr-7051d6a66a80.mp3"}, "J'ai histoire-géo le lundi.": {"audio": "../../media/words/leda-fr-3e5f4682b4dc.mp3"}, "qui": {"audio": "../../media/words/leda-fr-61f611a4fd58.mp3"}, "C'est une fille qui chante.": {"audio": "../../media/words/leda-fr-c66ce6dd9ebd.mp3"}, "jeune": {"audio": "../../media/words/leda-fr-1fe20e97ec09.mp3"}, "Notre prof est jeune.": {"audio": "../../media/words/leda-fr-a40bcf46629e.mp3"}, "un cheveu, des cheveux": {"audio": "../../media/words/leda-fr-8ae70fa4eaec.mp3"}, "Elle a les cheveux longs.": {"audio": "../../media/words/leda-fr-c002ca462537.mp3"}, "des lunettes": {"audio": "../../media/words/leda-fr-e5296fbc516f.mp3"}, "Mon père porte des lunettes.": {"audio": "../../media/words/leda-fr-e9d0bd01483d.mp3"}, "orange": {"audio": "../../media/words/leda-fr-ef0ebbb77298.mp3"}, "J'ai des chaussures orange.": {"audio": "../../media/words/leda-fr-f55f56bd0897.mp3"}, "un pantalon": {"audio": "../../media/words/leda-fr-f628d7c06df5.mp3"}, "Mon pantalon est noir.": {"audio": "../../media/words/leda-fr-5f026ce47295.mp3"}, "une matière": {"audio": "../../media/words/leda-fr-8c93b4df77bc.mp3"}, "Ma matière préférée, c'est le sport.": {"audio": "../../media/words/leda-fr-558c996905e1.mp3"}, "Le film que je regarde est drôle.": {"audio": "../../media/words/leda-fr-986ef358c803.mp3"}, "La ville où j'habite est jolie.": {"audio": "../../media/words/leda-fr-9193692e8705.mp3"}, "beaucoup de monde": {"audio": "../../media/words/leda-fr-503c5a43b485.mp3"}, "Au concert, il y a beaucoup de monde.": {"audio": "../../media/words/leda-fr-7264087febc6.mp3"}, "ouvert, ouverte": {"audio": "../../media/words/leda-fr-47763452a19d.mp3"}, "La porte est ouverte.": {"audio": "../../media/words/leda-fr-f84d85a724aa.mp3"}, "stylé": {"audio": "../../media/words/leda-fr-8e0b4498b6cc.mp3"}, "Ton anorak est stylé.": {"audio": "../../media/words/leda-fr-d2bd76dd68b4.mp3"}, "la bouche": {"audio": "../../media/words/leda-fr-2cf227a32292.mp3"}, "Il reste la bouche ouverte.": {"audio": "../../media/words/leda-fr-225c76ff1dc3.mp3"}, "écrire quelque chose": {"audio": "../../media/words/leda-fr-9e2d0339961c.mp3"}, "J'aime écrire des histoires.": {"audio": "../../media/words/leda-fr-0a97100f1d98.mp3"}, "lire quelque chose": {"audio": "../../media/words/leda-fr-1a9ecb80076a.mp3"}, "Elle va lire un livre.": {"audio": "../../media/words/leda-fr-1e18cdaf8ebe.mp3"}, "partager quelque chose avec quelqu'un": {"audio": "../../media/words/leda-fr-19b7fe94179d.mp3"}, "Je vais partager mon repas avec toi.": {"audio": "../../media/words/leda-fr-89e5e5d353ac.mp3"}, "enregistrer quelque chose": {"audio": "../../media/words/leda-fr-7912bd938db3.mp3"}, "On va enregistrer une chanson.": {"audio": "../../media/words/leda-fr-b7638700a494.mp3"}, "Je suis content. Je suis contente.": {"audio": "../../media/words/leda-fr-a68fecc6fae7.mp3"}, "Je suis contente.": {"audio": "../../media/words/leda-fr-fbdb23f4f11b.mp3"}, "Je suis en colère.": {"audio": "../../media/words/leda-fr-878d84f7ec69.mp3"}, "Je suis en colère !": {"audio": "../../media/words/leda-fr-be9b0cebb9f1.mp3"}, "J'ai un peu peur.": {"audio": "../../media/words/leda-fr-dcc472f490f8.mp3"}, "J'ai un peu peur du test.": {"audio": "../../media/words/leda-fr-0963b641f85a.mp3"}, "Je trouve que c'est dommage.": {"audio": "../../media/words/leda-fr-c6e8155057ed.mp3"}, "un clip": {"audio": "../../media/words/leda-fr-49de6df1c8a3.mp3"}, "Nous faisons un clip.": {"audio": "../../media/words/leda-fr-ddf26feb03b4.mp3"}, "un homme": {"audio": "../../media/words/leda-fr-352208fb7edf.mp3"}, "L'homme là-bas est mon prof.": {"audio": "../../media/words/leda-fr-35950c7fab0c.mp3"}, "le sourire": {"audio": "../../media/words/leda-fr-2baf5595884c.mp3"}, "Elle a un beau sourire.": {"audio": "../../media/words/leda-fr-1570df55ebb7.mp3"}, "décrire quelqu'un": {"audio": "../../media/words/leda-fr-c9159f5b29af.mp3"}, "Je vais décrire la photo.": {"audio": "../../media/words/leda-fr-2836fda06d94.mp3"}, "un personnage": {"audio": "../../media/words/leda-fr-2e05e80f7d0b.mp3"}, "Harry est un personnage de film.": {"audio": "../../media/words/leda-fr-a16c5ac38a3a.mp3"}, "une femme": {"audio": "../../media/words/leda-fr-374d79499714.mp3"}, "La femme porte une robe.": {"audio": "../../media/words/leda-fr-59565a0c53f8.mp3"}, "court, courte": {"audio": "../../media/words/leda-fr-a5b162eef6fc.mp3"}, "Il a les cheveux courts.": {"audio": "../../media/words/leda-fr-3418c5686d02.mp3"}, "brun, brune": {"audio": "../../media/words/leda-fr-ff3098b977d1.mp3"}, "Mon frère est brun.": {"audio": "../../media/words/leda-fr-58d904ef7517.mp3"}, "blond, blonde": {"audio": "../../media/words/leda-fr-8bbd69582cab.mp3"}, "Ma sœur est blonde.": {"audio": "../../media/words/leda-fr-346ac5ec2d9c.mp3"}, "roux, rousse": {"audio": "../../media/words/leda-fr-343c2d8f9b9b.mp3"}, "La fille est rousse.": {"audio": "../../media/words/leda-fr-1a6311214261.mp3"}, "un œil, des yeux": {"audio": "../../media/words/leda-fr-9f0aa95cfe01.mp3"}, "J'ai les yeux verts.": {"audio": "../../media/words/leda-fr-95b10d990cc0.mp3"}, "marron": {"audio": "../../media/words/leda-fr-4b462f602329.mp3"}, "Il a les yeux marron.": {"audio": "../../media/words/leda-fr-a6372354ba29.mp3"}, "porter quelque chose": {"audio": "../../media/words/leda-fr-2cbf6f0687f4.mp3"}, "Aujourd'hui, je vais porter une jupe.": {"audio": "../../media/words/leda-fr-cdd6f53a7cdd.mp3"}, "une casquette": {"audio": "../../media/words/leda-fr-9db2b043fd56.mp3"}, "Il porte une casquette.": {"audio": "../../media/words/leda-fr-74a36d85ba65.mp3"}, "une jupe": {"audio": "../../media/words/leda-fr-277fdf7c933b.mp3"}, "Ma jupe est rouge.": {"audio": "../../media/words/leda-fr-33f174a5d64e.mp3"}, "un jean": {"audio": "../../media/words/leda-fr-5932e3d51a5b.mp3"}, "Je porte un jean.": {"audio": "../../media/words/leda-fr-cace7aa075dd.mp3"}, "une robe": {"audio": "../../media/words/leda-fr-c4793708452d.mp3"}, "Elle porte une robe bleue.": {"audio": "../../media/words/leda-fr-48ea67f17237.mp3"}, "une chemise": {"audio": "../../media/words/leda-fr-ad9933d2f41f.mp3"}, "Mon père porte une chemise.": {"audio": "../../media/words/leda-fr-9583a1d2f418.mp3"}, "un chemisier": {"audio": "../../media/words/leda-fr-fbeb1338273d.mp3"}, "Ma mère porte un chemisier blanc.": {"audio": "../../media/words/leda-fr-24ae34642f1f.mp3"}, "un t-shirt": {"audio": "../../media/words/leda-fr-c1ac5c8e04a1.mp3"}, "J'ai un t-shirt vert.": {"audio": "../../media/words/leda-fr-dff754cb226b.mp3"}, "un pull": {"audio": "../../media/words/leda-fr-ad430d5eee7a.mp3"}, "Il fait froid. Je mets un pull.": {"audio": "../../media/words/leda-fr-7a48eecd468c.mp3"}, "une veste": {"audio": "../../media/words/leda-fr-743a00637cff.mp3"}, "N'oublie pas ta veste !": {"audio": "../../media/words/leda-fr-6f5ef44b2dea.mp3"}, "un anorak": {"audio": "../../media/words/leda-fr-5ac796e4ff81.mp3"}, "Mon anorak est orange.": {"audio": "../../media/words/leda-fr-abb91bd83dcb.mp3"}, "un masque": {"audio": "../../media/words/leda-fr-3f8a445c08d7.mp3"}, "Il porte un masque.": {"audio": "../../media/words/leda-fr-7ed5bc275563.mp3"}, "un blog": {"audio": "../../media/words/leda-fr-e79ad08bca61.mp3"}, "Ma copine écrit un blog.": {"audio": "../../media/words/leda-fr-e6687eeb0e72.mp3"}, "être en sixième": {"audio": "../../media/words/leda-fr-20ef3256fda5.mp3"}, "Mon cousin va être en sixième.": {"audio": "../../media/words/leda-fr-ebac2b6fd753.mp3"}, "apprendre ses leçons": {"audio": "../../media/words/leda-fr-35808d67fb38.mp3"}, "Je dois apprendre mes leçons.": {"audio": "../../media/words/leda-fr-2dc6a4ab1060.mp3"}, "avoir de bons résultats": {"audio": "../../media/words/leda-fr-0c67a0f0ce66.mp3"}, "Je veux avoir de bons résultats.": {"audio": "../../media/words/leda-fr-503c830c81f2.mp3"}};</script>
+<script>
+const DATA = {"items": [{"p": 174, "de": "der Schuljahresbeginn", "en": "la rentrée", "ipa": "laʀɑ̃tʀe", "pos": "noun", "ex": "Demain, c'est {la rentrée}.", "exd": "Morgen beginnt die Schule wieder.", "hint": "Der erste Schultag nach den Sommerferien.", "mnemo": "rentrer = zurückkommen: Bei der rentrée kommst du in die Schule zurück.", "note": "→ rentrer (zurückkommen)", "acc": ["la rentrée"], "say": "la rentrée", "cog": "", "id": 1}, {"p": 174, "de": "beendet, zu Ende", "en": "fini / finie", "ipa": "fini", "pos": "adj", "ex": "Le cours est {fini}.", "exd": "Die Stunde ist zu Ende.", "hint": "Das Wort hängt mit „la fin“ zusammen.", "mnemo": "Englisch finished, im Film steht am Schluss FIN.", "note": "→ la fin (das Ende), enfin (schließlich)", "acc": ["fini / finie", "fini", "finie"], "say": "fini, finie", "cog": "", "id": 2}, {"p": 174, "de": "zurückkehren", "en": "retourner", "ipa": "ʀətuʀne", "pos": "verb", "ex": "Lundi, on {retourne} au collège.", "exd": "Am Montag gehen wir zurück in die Schule.", "hint": "re- heißt oft „zurück, wieder“.", "mnemo": "Englisch return = retourner.", "note": "→ le retour (die Rückkehr)", "acc": ["retourner", "retourne"], "say": "retourner", "cog": "", "id": 3}, {"p": 174, "de": "ein Klassenraum", "en": "une salle de cours", "ipa": "ynsaldəkuʀ", "pos": "noun", "ex": "La classe est dans {la salle de cours} 12.", "exd": "Die Klasse ist in Raum 12.", "hint": "Wörtlich: ein „Saal des Unterrichts“.", "mnemo": "salle = Saal, cours = Kurs: der Kurs-Saal.", "note": "→ un cours (eine Unterrichtsstunde)", "acc": ["une salle de cours", "la salle de cours"], "say": "une salle de cours", "cog": "", "id": 4}, {"p": 174, "de": "Sport (als Schulfach)", "en": "l'E.P.S.", "ipa": "ləpeɛs", "pos": "noun", "ex": "Le mardi, j'ai {E.P.S.}", "exd": "Dienstags habe ich Sport.", "hint": "Drei Buchstaben mit Punkten.", "mnemo": "EPS = Éducation Physique et Sportive: E-Pe-Es.", "note": "Weiblich (f.).", "acc": ["l'E.P.S.", "EPS", "E.P.S.", "l'eps", "e.p.s"], "say": "l'E P S", "cog": "", "id": 5}, {"p": 174, "de": "eine Turnhalle", "en": "un gymnase", "ipa": "ɛ̃ʒimnaz", "pos": "noun", "ex": "Nous faisons du sport dans {le gymnase}.", "exd": "Wir machen Sport in der Turnhalle.", "hint": "Dort macht man Gymnastik.", "mnemo": "Gymnase klingt wie Gymnastik, nicht wie Gymnasium!", "note": "Falscher Freund: un gymnase ist KEIN Gymnasium.", "acc": ["un gymnase", "le gymnase"], "say": "un gymnase", "cog": "", "id": 6}, {"p": 174, "de": "ein Essen, eine Mahlzeit", "en": "un repas", "ipa": "ɛ̃ʀəpa", "pos": "noun", "ex": "À midi, je prends {un repas} à la cantine.", "exd": "Mittags esse ich in der Kantine.", "hint": "Das s am Ende ist stumm.", "mnemo": "Nach dem Re-pas bist du pa-pp satt.", "note": "Das -s hörst du nicht.", "acc": ["un repas", "le repas"], "say": "un repas", "cog": "", "id": 7}, {"p": 174, "de": "die Natur", "en": "la nature", "ipa": "lanatyʀ", "pos": "noun", "ex": "Ma copine adore {la nature}.", "exd": "Meine Freundin liebt die Natur.", "hint": "Sieht fast aus wie im Deutschen.", "mnemo": "Natur + e = nature.", "note": "", "acc": ["la nature", "nature"], "say": "la nature", "cog": "", "id": 8}, {"p": 174, "de": "ein Gespräch, eine Unterhaltung", "en": "une conversation", "ipa": "ynkɔ̃vɛʀsasjɔ̃", "pos": "noun", "ex": "J'ai {une conversation} avec mon prof.", "exd": "Ich habe ein Gespräch mit meinem Lehrer.", "hint": "Im Englischen fast gleich.", "mnemo": "Konversation = Unterhaltung.", "note": "", "acc": ["une conversation", "la conversation"], "say": "une conversation", "cog": "", "id": 9}, {"p": 174, "de": "die sechste Klasse", "en": "la sixième", "ipa": "lasizjɛm", "pos": "noun", "ex": "Mon frère entre en {sixième}.", "exd": "Mein Bruder kommt in die sixième.", "hint": "In Frankreich die erste Klasse im Collège.", "mnemo": "six = 6, dazu -ième wie bei „-te“.", "note": "Im Collège wird rückwärts gezählt: 6e, 5e, 4e, 3e.", "acc": ["la sixième", "sixième"], "say": "la sixième", "cog": "", "id": 10}, {"p": 175, "de": "an jemanden / etwas denken", "en": "penser à qn / qc", "ipa": "pɑ̃se", "pos": "verb", "ex": "Je {pense à} mes copains.", "exd": "Ich denke an meine Freunde.", "hint": "Vergiss die kleine Präposition nicht.", "mnemo": "Pense-Pause: Beim Pensen denkst du nach, immer „à“ jemanden.", "note": "", "acc": ["penser à qn / qc", "penser à", "penser à quelqu'un", "penser à quelque chose", "penser"], "say": "penser à quelqu'un", "cog": "", "id": 11}, {"p": 175, "de": "zum Beispiel", "en": "par exemple", "ipa": "paʀɛgzɑ̃pl", "pos": "phrase", "ex": "J'aime les animaux, {par exemple} les chats.", "exd": "Ich mag Tiere, zum Beispiel Katzen.", "hint": "Zwei Wörter, das zweite kennst du aus dem Englischen.", "mnemo": "exemple ist wie example, nur mit e vorne und hinten.", "note": "Das x klingt weich wie „gs“.", "acc": ["par exemple"], "say": "par exemple", "cog": "", "id": 12}, {"p": 175, "de": "ein Neuer, eine Neue (Person)", "en": "un nouveau / une nouvelle", "ipa": "ɛ̃nuvo ynnuvɛl", "pos": "noun", "ex": "Dans ma classe, il y a {un nouveau}.", "exd": "In meiner Klasse ist ein Neuer.", "hint": "Wie das Wort für „neu“, mit Artikel.", "mnemo": "Der Nouveau ist neu da.", "note": "", "acc": ["un nouveau / une nouvelle", "un nouveau", "une nouvelle"], "say": "un nouveau, une nouvelle", "cog": "", "id": 13}, {"p": 175, "de": "neu", "en": "nouveau / nouvel / nouvelle", "ipa": "nuvo nuvɛl", "pos": "adj", "ex": "C'est mon {nouveau} sac.", "exd": "Das ist meine neue Tasche.", "hint": "Drei Formen im Singular.", "mnemo": "Nouveau: Auto neu. Nouvel: Ami neu (vor Vokal). Nouvelle: Frau, doppel-l und e.", "note": "Vor Vokal und stummem h: nouvel.", "acc": ["nouveau / nouvel / nouvelle", "nouveau", "nouvel", "nouvelle"], "say": "nouveau, nouvel, nouvelle", "cog": "", "id": 14}, {"p": 175, "de": "ein Test", "en": "un test", "ipa": "ɛ̃tɛst", "pos": "noun", "ex": "Demain, on a {un test} de maths.", "exd": "Morgen haben wir einen Mathetest.", "hint": "Genau wie im Deutschen.", "mnemo": "Gleiches Wort, nur französisch gesprochen.", "note": "", "acc": ["un test", "le test"], "say": "un test", "cog": "", "id": 15}, {"p": 175, "de": "ein Ergebnis", "en": "un résultat", "ipa": "ɛ̃ʀezylta", "pos": "noun", "ex": "J'ai {un résultat} super.", "exd": "Ich habe ein super Ergebnis.", "hint": "Englisch: result.", "mnemo": "Result + at = résultat.", "note": "Das -t am Ende ist stumm. Akzent auf dem é!", "acc": ["un résultat", "le résultat"], "say": "un résultat", "cog": "", "id": 16}, {"p": 175, "de": "fertig, bereit", "en": "prêt / prête", "ipa": "pʀɛ pʀɛt", "pos": "adj", "ex": "Tu es {prête} pour le test ?", "exd": "Bist du bereit für den Test?", "hint": "Mit einem kleinen Dach auf dem e.", "mnemo": "Er ist prêt, sie ist prête: Bei ihr hörst du das t.", "note": "Bei prête hört man das t.", "acc": ["prêt / prête", "prêt", "prête"], "say": "prêt, prête", "cog": "", "id": 17}, {"p": 175, "de": "letzter, letzte, letztes", "en": "dernier / dernière", "ipa": "dɛʀnje dɛʀnjɛʀ", "pos": "adj", "ex": "La semaine {dernière}, j'ai eu un test.", "exd": "Letzte Woche hatte ich einen Test.", "hint": "Gegenteil von „premier“.", "mnemo": "Der-nier kommt hinter DER letzten Reihe.", "note": "la semaine dernière = letzte Woche", "acc": ["dernier / dernière", "dernier", "dernière"], "say": "dernier, dernière", "cog": "", "id": 18}, {"p": 175, "de": "wichtig", "en": "important / importante", "ipa": "ɛ̃pɔʀtɑ̃ ɛ̃pɔʀtɑ̃t", "pos": "adj", "ex": "Le sport est {important} pour moi.", "exd": "Sport ist mir wichtig.", "hint": "Englisch fast gleich.", "mnemo": "Importierte Sachen sind wichtig: important.", "note": "Englisch: important", "acc": ["important / importante", "important", "importante"], "say": "important, importante", "cog": "", "id": 19}, {"p": 175, "de": "kein, keine (vor Nomen)", "en": "ne ... pas de", "ipa": "nəpadə", "pos": "phrase", "ex": "Je {n'ai pas de} chien.", "exd": "Ich habe keinen Hund.", "hint": "Die Verneinung klammert das Verb ein, am Ende ein kleines Wort.", "mnemo": "ne und pas sind das Sandwich, de ist die Soße danach.", "note": "Nach pas kommt de, nicht un/une/des.", "acc": ["ne ... pas de", "ne pas de", "ne…pas de", "n'ai pas de"], "say": "ne pas de", "cog": "", "id": 20}, {"p": 175, "de": "etwas lernen, etwas erfahren", "en": "apprendre qc", "ipa": "apʀɑ̃dʀ", "pos": "verb", "ex": "J'aime {apprendre} le français.", "exd": "Ich lerne gern Französisch.", "hint": "Wird wie „prendre“ gebildet.", "mnemo": "Beim Lernen nimmst (prendre) du Wissen: ap-prendre.", "note": "j'apprends, nous apprenons, ils apprennent (wie prendre)", "acc": ["apprendre qc", "apprendre", "apprendre quelque chose"], "say": "apprendre quelque chose", "cog": "", "id": 21}, {"p": 175, "de": "viel, viele (von etwas)", "en": "beaucoup de", "ipa": "bokudə", "pos": "phrase", "ex": "J'ai {beaucoup de} copines.", "exd": "Ich habe viele Freundinnen.", "hint": "Zwei Wörter, das zweite ist ganz kurz.", "mnemo": "beau coup = „schöner Schlag“: ein schöner Haufen = viel.", "note": "Immer mit de (vor Vokal d').", "acc": ["beaucoup de", "beaucoup d'"], "say": "beaucoup de", "cog": "", "id": 22}, {"p": 175, "de": "eine Hausaufgabe, eine Pflicht", "en": "un devoir", "ipa": "ɛ̃dəvwaʀ", "pos": "noun", "ex": "J'ai {un devoir} de français.", "exd": "Ich habe eine Französisch-Hausaufgabe.", "hint": "Meist in der Mehrzahl.", "mnemo": "de-voir: Das musst du dir noch ansehen (voir).", "note": "les devoirs = die Hausaufgaben", "acc": ["un devoir", "le devoir", "les devoirs", "des devoirs"], "say": "un devoir", "cog": "", "id": 23}, {"p": 175, "de": "wenig (von etwas)", "en": "peu de", "ipa": "pødə", "pos": "phrase", "ex": "J'ai {peu de} temps.", "exd": "Ich habe wenig Zeit.", "hint": "Gegenteil von „beaucoup de“.", "mnemo": "peu = pö: „Pö, so wenig!“", "note": "Immer mit de.", "acc": ["peu de", "peu d'"], "say": "peu de", "cog": "", "id": 24}, {"p": 175, "de": "kein, keine mehr", "en": "ne ... plus de", "ipa": "nəplydə", "pos": "phrase", "ex": "Je {n'ai plus de} stylo.", "exd": "Ich habe keinen Füller mehr.", "hint": "Wie „kein“, nur mit einem anderen zweiten Wort.", "mnemo": "Plus ist hier Minus: nichts mehr da.", "note": "", "acc": ["ne ... plus de", "ne plus de", "ne…plus de", "n'ai plus de"], "say": "ne plus de", "cog": "", "id": 25}, {"p": 175, "de": "ein Stundenplan", "en": "un emploi du temps", "ipa": "ɛ̃nɑ̃plwadytɑ̃", "pos": "noun", "ex": "Voici mon nouvel {emploi du temps}.", "exd": "Hier ist mein neuer Stundenplan.", "hint": "Wörtlich: Einteilung der Zeit.", "mnemo": "emploi = Einsatz, temps = Zeit: Wofür setzt du deine Zeit ein?", "note": "Achtung: emploi mit m. un nouvel emploi du temps.", "acc": ["un emploi du temps", "emploi du temps", "l'emploi du temps", "un nouvel emploi du temps"], "say": "un emploi du temps", "cog": "", "id": 26}, {"p": 176, "de": "ein Tipp (umgangssprachlich)", "en": "un tuyau", "ipa": "ɛ̃tɥijo", "pos": "noun", "ex": "Tu as {un tuyau} pour le test ?", "exd": "Hast du einen Tipp für den Test?", "hint": "Eigentlich ein Rohr.", "mnemo": "Durch ein Rohr flüstert dir jemand einen Tipp ins Ohr.", "note": "", "acc": ["un tuyau", "le tuyau", "tuyau"], "say": "un tuyau", "cog": "", "id": 27}, {"p": 176, "de": "ein Kleidungsstück", "en": "un vêtement", "ipa": "ɛ̃vɛtmɑ̃", "pos": "noun", "ex": "Ce pull, c'est mon {vêtement} préféré.", "exd": "Dieser Pulli ist mein liebstes Kleidungsstück.", "hint": "Mit einem Dach auf dem ersten e.", "mnemo": "Vêtement klingt wie Weste + -ment.", "note": "les vêtements = die Kleidung", "acc": ["un vêtement", "le vêtement", "les vêtements", "des vêtements", "vêtement"], "say": "un vêtement", "cog": "", "id": 28}, {"p": 176, "de": "schick", "en": "chic", "ipa": "ʃik", "pos": "adj", "ex": "Ta robe est très {chic}.", "exd": "Dein Kleid ist sehr schick.", "hint": "Das Deutsche kommt von diesem Wort.", "mnemo": "chic = schick, nur ohne s und k.", "note": "Unveränderlich: ils sont chic.", "acc": ["chic"], "say": "chic", "cog": "", "id": 29}, {"p": 176, "de": "zu spät kommen", "en": "arriver en retard", "ipa": "aʀiveɑ̃ʀətaʀ", "pos": "verb", "ex": "Je ne veux pas {arriver en retard}.", "exd": "Ich will nicht zu spät kommen.", "hint": "Drei Wörter, das erste heißt „ankommen“.", "mnemo": "Retard klingt wie „retour spät“: Du kommst en retard an.", "note": "", "acc": ["arriver en retard", "être en retard"], "say": "arriver en retard", "cog": "", "id": 30}, {"p": 176, "de": "Lieblings-, bevorzugt", "en": "préféré / préférée", "ipa": "pʀefeʀe", "pos": "adj", "ex": "Le bleu est ma couleur {préférée}.", "exd": "Blau ist meine Lieblingsfarbe.", "hint": "Kommt von „etwas lieber mögen“.", "mnemo": "Favorit, Präferenz: préféré.", "note": "Steht hinter dem Nomen. Zwei Akzente.", "acc": ["préféré / préférée", "préféré", "préférée"], "say": "préféré, préférée", "cog": "", "id": 31}, {"p": 176, "de": "eine Gruppe", "en": "un groupe", "ipa": "ɛ̃gʀup", "pos": "noun", "ex": "Dans {le groupe}, il y a cinq élèves.", "exd": "In der Gruppe sind fünf Schüler.", "hint": "Fast wie Deutsch, aber anderes Geschlecht.", "mnemo": "Er heißt DER groupe: männlich!", "note": "französisch le groupe, deutsch die Gruppe", "acc": ["un groupe", "le groupe"], "say": "un groupe", "cog": "", "id": 32}, {"p": 176, "de": "eine Lektion", "en": "une leçon", "ipa": "ynləsɔ̃", "pos": "noun", "ex": "J'apprends {ma leçon}.", "exd": "Ich lerne meine Lektion.", "hint": "Mit einem Häkchen unter dem c.", "mnemo": "Das Häkchen (ç) macht aus k ein s: leson.", "note": "apprendre ses leçons = für die Schule lernen", "acc": ["une leçon", "la leçon", "ma leçon", "leçon"], "say": "une leçon", "cog": "", "id": 33}, {"p": 176, "de": "Notizbuch für Nachrichten zwischen Eltern und Lehrern", "en": "un carnet de correspondance", "ipa": "ɛ̃kaʀnɛdəkɔʀɛspɔ̃dɑ̃s", "pos": "noun", "ex": "Le prof écrit dans {mon carnet de correspondance}.", "exd": "Der Lehrer schreibt in mein Heft für Eltern.", "hint": "Zwei Teile: Heftchen und Briefwechsel.", "mnemo": "Korrespondenz = Briefwechsel zwischen Schule und Eltern.", "note": "", "acc": ["un carnet de correspondance", "le carnet de correspondance", "carnet de correspondance"], "say": "un carnet de correspondance", "cog": "", "id": 34}, {"p": 176, "de": "digital", "en": "numérique", "ipa": "nymeʀik", "pos": "adj", "ex": "Nous avons un carnet {numérique}.", "exd": "Wir haben ein digitales Heft.", "hint": "Hat mit Zahlen zu tun.", "mnemo": "numéro = Nummer, digital = in Zahlen.", "note": "→ un numéro (Nummer), un nombre (Zahl)", "acc": ["numérique"], "say": "numérique", "cog": "", "id": 35}, {"p": 176, "de": "online", "en": "en ligne", "ipa": "ɑ̃liɲ", "pos": "phrase", "ex": "Je parle avec ma copine {en ligne}.", "exd": "Ich spreche online mit meiner Freundin.", "hint": "Wörtlich: „in Linie“.", "mnemo": "on-line = en ligne.", "note": "", "acc": ["en ligne"], "say": "en ligne", "cog": "", "id": 36}, {"p": 176, "de": "ein Cousin, eine Cousine", "en": "un cousin / une cousine", "ipa": "ɛ̃kuzɛ̃ ynkuzin", "pos": "noun", "ex": "Voilà {ma cousine} Emma.", "exd": "Das ist meine Cousine Emma.", "hint": "Fast wie im Deutschen.", "mnemo": "Gleich geschrieben, beim cousin ist das in nasal.", "note": "", "acc": ["un cousin / une cousine", "un cousin", "une cousine", "mon cousin", "ma cousine"], "say": "un cousin, une cousine", "cog": "", "id": 37}, {"p": 176, "de": "das Surfen, das Wellenreiten", "en": "le surf", "ipa": "ləsœʀf", "pos": "noun", "ex": "Mon cousin fait du {surf}.", "exd": "Mein Cousin surft.", "hint": "Wie im Englischen.", "mnemo": "surf = surf, mit französischem r.", "note": "faire du surf", "acc": ["le surf", "surf"], "say": "le surf", "cog": "", "id": 38}, {"p": 176, "de": "hoffen", "en": "espérer", "ipa": "ɛspeʀe", "pos": "verb", "ex": "J'{espère} que tu vas bien.", "exd": "Ich hoffe, dass es dir gut geht.", "hint": "Italienisch und Spanisch klingt es ähnlich.", "mnemo": "Esperanto ist die „Hoffnungs-Sprache“: espérer = hoffen.", "note": "j'espère, nous espérons", "acc": ["espérer", "espère", "j'espère"], "say": "espérer", "cog": "", "id": 39}, {"p": 176, "de": "dass", "en": "que", "ipa": "kə", "pos": "phrase", "ex": "Je pense {que} c'est bien.", "exd": "Ich denke, dass das gut ist.", "hint": "Ganz kurz, drei Buchstaben.", "mnemo": "que = dass: kurz wie „kö“.", "note": "", "acc": ["que", "qu'"], "say": "que", "cog": "", "id": 40}, {"p": 176, "de": "in Form sein, fit sein", "en": "être en forme", "ipa": "ɛtʀɑ̃fɔʀm", "pos": "verb", "ex": "Aujourd'hui, je {suis en forme}.", "exd": "Heute bin ich fit.", "hint": "Wie die deutsche Redewendung.", "mnemo": "Wort für Wort: sein in Form.", "note": "", "acc": ["être en forme"], "say": "être en forme", "cog": "", "id": 41}, {"p": 176, "de": "finden, dass", "en": "trouver que", "ipa": "tʀuve", "pos": "verb", "ex": "Je {trouve que} c'est cool.", "exd": "Ich finde, dass das cool ist.", "hint": "Das erste Wort heißt „finden“.", "mnemo": "trouver kennst du schon, que = dass.", "note": "", "acc": ["trouver que", "trouver qu'"], "say": "trouver que", "cog": "", "id": 42}, {"p": 176, "de": "aussehen", "en": "avoir l'air", "ipa": "avwaʀlɛʀ", "pos": "verb", "ex": "Tu {as l'air} content.", "exd": "Du siehst zufrieden aus.", "hint": "Wörtlich: „die Luft haben“.", "mnemo": "Du hast eine Ausstrahlung (air) um dich: Du siehst so aus.", "note": "Adjektiv angleichen: Il a l'air content. Elle a l'air contente.", "acc": ["avoir l'air"], "say": "avoir l'air", "cog": "", "id": 43}, {"p": 176, "de": "können", "en": "pouvoir", "ipa": "puvwaʀ", "pos": "verb", "ex": "Je veux {pouvoir} parler français.", "exd": "Ich will Französisch sprechen können.", "hint": "Danach kommt ein Infinitiv.", "mnemo": "Power: Wer pouvoir hat, kann etwas.", "note": "je peux, tu peux, il peut, nous pouvons, vous pouvez, ils peuvent", "acc": ["pouvoir"], "say": "pouvoir", "cog": "", "id": 44}, {"p": 176, "de": "das Fleisch", "en": "la viande", "ipa": "lavjɑ̃d", "pos": "noun", "ex": "Je ne mange pas de {viande}.", "exd": "Ich esse kein Fleisch.", "hint": "Vegetarier essen das nicht.", "mnemo": "V wie Vegetarier: Der isst keine viande.", "note": "", "acc": ["la viande", "viande"], "say": "la viande", "cog": "", "id": 45}, {"p": 177, "de": "wollen", "en": "vouloir", "ipa": "vulwaʀ", "pos": "verb", "ex": "Il faut {vouloir} apprendre.", "exd": "Man muss lernen wollen.", "hint": "Danach kommt ein Infinitiv.", "mnemo": "VOULoir und WOLLen: beide mit o und l.", "note": "je veux, tu veux, il veut, nous voulons, vous voulez, ils veulent", "acc": ["vouloir"], "say": "vouloir", "cog": "", "id": 46}, {"p": 177, "de": "wenn, falls", "en": "si", "ipa": "si", "pos": "phrase", "ex": "{Si} tu veux, on va au cinéma.", "exd": "Wenn du willst, gehen wir ins Kino.", "hint": "Nur zwei Buchstaben.", "mnemo": "si wie „sobald“: Wenn, falls.", "note": "si + il = s'il (s'il vous plaît)", "acc": ["si"], "say": "si", "cog": "", "id": 47}, {"p": 177, "de": "schrecklich, grauenhaft", "en": "horrible", "ipa": "ɔʀibl", "pos": "adj", "ex": "Quelle histoire {horrible} !", "exd": "Was für eine schreckliche Geschichte!", "hint": "Englisch genauso geschrieben.", "mnemo": "Horrorfilm = horrible.", "note": "Das h ist stumm.", "acc": ["horrible"], "say": "horrible", "cog": "", "id": 48}, {"p": 177, "de": "ein Tier, Tiere", "en": "un animal / des animaux", "ipa": "ɛ̃nanimal dezanimo", "pos": "noun", "ex": "Le chat est {un animal}.", "exd": "Die Katze ist ein Tier.", "hint": "Mehrzahl endet anders: -aux.", "mnemo": "Ein animal, viele animaux: aus al wird aux.", "note": "Mehrzahl: des animaux", "acc": ["un animal / des animaux", "un animal", "des animaux", "les animaux", "l'animal"], "say": "un animal, des animaux", "cog": "", "id": 49}, {"p": 177, "de": "traurig", "en": "triste", "ipa": "tʀist", "pos": "adj", "ex": "Léa est {triste}.", "exd": "Léa ist traurig.", "hint": "Männlich und weiblich gleich.", "mnemo": "trist = trist, nur mit e.", "note": "", "acc": ["triste"], "say": "triste", "cog": "", "id": 50}, {"p": 177, "de": "der Zorn, die Wut", "en": "la colère", "ipa": "lakɔlɛʀ", "pos": "noun", "ex": "{La colère} n'est pas une bonne idée.", "exd": "Wut ist keine gute Idee.", "hint": "Accent grave auf dem e.", "mnemo": "Cholera und Cholerik: Ein Choleriker hat oft colère.", "note": "", "acc": ["la colère", "colère"], "say": "la colère", "cog": "", "id": 51}, {"p": 177, "de": "wütend sein", "en": "être en colère", "ipa": "ɛtʀɑ̃kɔlɛʀ", "pos": "verb", "ex": "Je ne veux pas {être en colère}.", "exd": "Ich will nicht wütend sein.", "hint": "„in Wut sein“", "mnemo": "Wie être en forme, nur mit colère.", "note": "", "acc": ["être en colère"], "say": "être en colère", "cog": "", "id": 52}, {"p": 177, "de": "ein Outfit", "en": "un look", "ipa": "ɛ̃luk", "pos": "noun", "ex": "J'aime {ton look}.", "exd": "Ich mag dein Outfit.", "hint": "Englisches Wort.", "mnemo": "look = wie du aussiehst.", "note": "", "acc": ["un look", "le look", "ton look"], "say": "un look", "cog": "", "id": 53}, {"p": 177, "de": "vor allem", "en": "surtout", "ipa": "syʀtu", "pos": "adv", "ex": "J'aime le sport, {surtout} le foot.", "exd": "Ich mag Sport, vor allem Fußball.", "hint": "sur + tout", "mnemo": "sur = über, tout = alles: über alles = vor allem.", "note": "", "acc": ["surtout"], "say": "surtout", "cog": "", "id": 54}, {"p": 177, "de": "ein Schuh", "en": "une chaussure", "ipa": "ynʃosyʀ", "pos": "noun", "ex": "Où est {ma chaussure} ?", "exd": "Wo ist mein Schuh?", "hint": "Weiblich.", "mnemo": "Chaussée = Straße: Mit der chaussure läufst du auf der Straße.", "note": "des chaussures = Schuhe", "acc": ["une chaussure", "la chaussure", "des chaussures", "les chaussures", "ma chaussure"], "say": "une chaussure", "cog": "", "id": 55}, {"p": 177, "de": "schön", "en": "beau / bel / belle", "ipa": "bo bɛl", "pos": "adj", "ex": "Quel {beau} pull !", "exd": "Was für ein schöner Pulli!", "hint": "Formen wie bei „nouveau“.", "mnemo": "La Belle (die Schöne) kennst du aus „Die Schöne und das Biest“.", "note": "beau, bel (vor Vokal), belle; Mehrzahl beaux, belles", "acc": ["beau / bel / belle", "beau", "bel", "belle"], "say": "beau, bel, belle", "cog": "", "id": 56}, {"p": 177, "de": "top (umgangssprachlich)", "en": "top", "ipa": "tɔp", "pos": "adj", "ex": "Ton idée est {top} !", "exd": "Deine Idee ist top!", "hint": "Wie im Deutschen.", "mnemo": "top = top.", "note": "unveränderlich", "acc": ["top"], "say": "top", "cog": "", "id": 57}, {"p": 177, "de": "eine Arbeit, Arbeiten", "en": "un travail / des travaux", "ipa": "ɛ̃tʀavaj detʀavo", "pos": "noun", "ex": "Ma mère a beaucoup de {travail}.", "exd": "Meine Mutter hat viel Arbeit.", "hint": "Mehrzahl auf -aux.", "mnemo": "Ein Travel ist Arbeit: Koffer schleppen = travail.", "note": "Mehrzahl: des travaux", "acc": ["un travail / des travaux", "un travail", "des travaux", "le travail", "travail"], "say": "un travail, des travaux", "cog": "", "id": 58}, {"p": 177, "de": "ein Toningenieur, eine Toningenieurin", "en": "un ingénieur du son", "ipa": "ɛ̃nɛ̃ʒenjœʀdysɔ̃", "pos": "noun", "ex": "Mon oncle est {ingénieur du son}.", "exd": "Mein Onkel ist Toningenieur.", "hint": "Wörtlich: Ingenieur des Tons.", "mnemo": "son klingt wie Sound.", "note": "weiblich: une ingénieure du son", "acc": ["un ingénieur du son", "une ingénieure du son", "ingénieur du son", "ingénieure du son"], "say": "un ingénieur du son", "cog": "", "id": 59}, {"p": 177, "de": "ein Gefühl", "en": "un sentiment", "ipa": "ɛ̃sɑ̃timɑ̃", "pos": "noun", "ex": "La joie est {un sentiment}.", "exd": "Freude ist ein Gefühl.", "hint": "Kommt von „fühlen“.", "mnemo": "sentimental = voller Gefühl.", "note": "", "acc": ["un sentiment", "le sentiment"], "say": "un sentiment", "cog": "", "id": 60}, {"p": 177, "de": "schade", "en": "dommage", "ipa": "dɔmaʒ", "pos": "phrase", "ex": "C'est {dommage} !", "exd": "Das ist schade!", "hint": "Sieht aus wie „Schaden“ auf Englisch (damage).", "mnemo": "damage = Schaden, dommage = schade.", "note": "", "acc": ["dommage"], "say": "dommage", "cog": "", "id": 61}, {"p": 177, "de": "etwas lieber mögen, vorziehen", "en": "préférer qc", "ipa": "pʀefeʀe", "pos": "verb", "ex": "Tu vas {préférer} ce film.", "exd": "Du wirst diesen Film lieber mögen.", "hint": "Davon kommt „Lieblings-“.", "mnemo": "Präferenz = was du préfères.", "note": "je préfère, nous préférons, ils préfèrent", "acc": ["préférer qc", "préférer", "préférer quelque chose"], "say": "préférer quelque chose", "cog": "", "id": 62}, {"p": 178, "de": "Geschichte und Erdkunde (Schulfach)", "en": "l'histoire-géo", "ipa": "listwaʀʒeo", "pos": "noun", "ex": "J'ai {histoire-géo} le lundi.", "exd": "Montags habe ich Geschichte und Erdkunde.", "hint": "Zwei Fächer mit Bindestrich.", "mnemo": "history + geo.", "note": "weiblich", "acc": ["l'histoire-géo", "histoire-géo", "histoire géo"], "say": "l'histoire-géo", "cog": "", "id": 63}, {"p": 178, "de": "der / die / das (Relativpronomen, Subjekt)", "en": "qui", "ipa": "ki", "pos": "phrase", "ex": "C'est une fille {qui} chante.", "exd": "Das ist ein Mädchen, das singt.", "hint": "Danach kommt direkt ein Verb.", "mnemo": "qui + Verb: qui macht selbst etwas.", "note": "", "acc": ["qui"], "say": "qui", "cog": "", "id": 64}, {"p": 178, "de": "jung", "en": "jeune", "ipa": "ʒœn", "pos": "adj", "ex": "Notre prof est {jeune}.", "exd": "Unsere Lehrerin ist jung.", "hint": "Männlich und weiblich gleich.", "mnemo": "jeunes = Jugendliche, junior.", "note": "", "acc": ["jeune"], "say": "jeune", "cog": "", "id": 65}, {"p": 178, "de": "ein Haar, Haare", "en": "un cheveu / des cheveux", "ipa": "ɛ̃ʃəvø deʃəvø", "pos": "noun", "ex": "Elle a {les cheveux} longs.", "exd": "Sie hat lange Haare.", "hint": "Mehrzahl mit x.", "mnemo": "Schöne chev-eux wie ein Pferd (cheval) mit Mähne.", "note": "Immer: Il a LES cheveux noirs.", "acc": ["un cheveu / des cheveux", "un cheveu", "des cheveux", "les cheveux", "cheveux"], "say": "un cheveu, des cheveux", "cog": "", "id": 66}, {"p": 178, "de": "eine Brille", "en": "des lunettes", "ipa": "delynɛt", "pos": "noun", "ex": "Mon père porte {des lunettes}.", "exd": "Mein Vater trägt eine Brille.", "hint": "Immer Mehrzahl.", "mnemo": "lune = Mond: zwei runde Monde auf der Nase.", "note": "Immer Plural, wie glasses.", "acc": ["des lunettes", "les lunettes", "lunettes"], "say": "des lunettes", "cog": "", "id": 67}, {"p": 178, "de": "orange (Farbe)", "en": "orange", "ipa": "ɔʀɑ̃ʒ", "pos": "adj", "ex": "J'ai des chaussures {orange}.", "exd": "Ich habe orange Schuhe.", "hint": "Wie die Frucht.", "mnemo": "Gleiches Wort.", "note": "unveränderlich (kein s in der Mehrzahl)", "acc": ["orange"], "say": "orange", "cog": "", "id": 68}, {"p": 178, "de": "eine Hose", "en": "un pantalon", "ipa": "ɛ̃pɑ̃talɔ̃", "pos": "noun", "ex": "{Mon pantalon} est noir.", "exd": "Meine Hose ist schwarz.", "hint": "Männlich, in der Einzahl.", "mnemo": "Pantalon klingt wie Pantalons, die alten langen Hosen.", "note": "Einzahl! eine Hose = un pantalon", "acc": ["un pantalon", "le pantalon", "mon pantalon"], "say": "un pantalon", "cog": "", "id": 69}, {"p": 178, "de": "ein Schulfach", "en": "une matière", "ipa": "ynmatjɛʀ", "pos": "noun", "ex": "Ma {matière} préférée, c'est le sport.", "exd": "Mein Lieblingsfach ist Sport.", "hint": "Wie „Materie“.", "mnemo": "Jede Materie ist ein Fach.", "note": "", "acc": ["une matière", "la matière", "matière"], "say": "une matière", "cog": "", "id": 70}, {"p": 178, "de": "den / die / das (Relativpronomen, Objekt)", "en": "que / qu'", "ipa": "kə", "pos": "phrase", "ex": "Le film {que} je regarde est drôle.", "exd": "Der Film, den ich schaue, ist lustig.", "hint": "Danach kommt eine Person und dann das Verb.", "mnemo": "que + wer? + Verb.", "note": "Vor Vokal: qu'", "acc": ["que / qu'", "que", "qu'"], "say": "que", "cog": "", "id": 71}, {"p": 178, "de": "wo (Relativpronomen, Ort)", "en": "où", "ipa": "u", "pos": "phrase", "ex": "La ville {où} j'habite est jolie.", "exd": "Die Stadt, in der ich wohne, ist hübsch.", "hint": "Mit Akzent, sonst heißt es „oder“.", "mnemo": "Der Akzent ist die Stecknadel auf der Karte: où = wo.", "note": "ou (ohne Akzent) = oder", "acc": ["où"], "say": "où", "cog": "", "id": 72}, {"p": 178, "de": "viele Leute", "en": "beaucoup de monde", "ipa": "bokudəmɔ̃d", "pos": "phrase", "ex": "Au concert, il y a {beaucoup de monde}.", "exd": "Beim Konzert sind viele Leute.", "hint": "Wörtlich: viel Welt.", "mnemo": "monde = Welt: die halbe Welt ist da.", "note": "", "acc": ["beaucoup de monde"], "say": "beaucoup de monde", "cog": "", "id": 73}, {"p": 178, "de": "offen, geöffnet", "en": "ouvert / ouverte", "ipa": "uvɛʀ uvɛʀt", "pos": "adj", "ex": "La porte est {ouverte}.", "exd": "Die Tür ist offen.", "hint": "Kommt von „ouvrir“.", "mnemo": "Ouvertüre = die Eröffnung.", "note": "", "acc": ["ouvert / ouverte", "ouvert", "ouverte"], "say": "ouvert, ouverte", "cog": "", "id": 74}, {"p": 178, "de": "todschick, stylish (ugs.)", "en": "stylé / stylée", "ipa": "stile", "pos": "adj", "ex": "Ton anorak est {stylé}.", "exd": "Dein Anorak ist stylish.", "hint": "Kommt von „Style“.", "mnemo": "Mit Style = stylé.", "note": "", "acc": ["stylé / stylée", "stylé", "stylée"], "say": "stylé", "cog": "", "id": 75}, {"p": 178, "de": "der Mund", "en": "la bouche", "ipa": "labuʃ", "pos": "noun", "ex": "Il reste {la bouche} ouverte.", "exd": "Ihm bleibt der Mund offen.", "hint": "Weiblich.", "mnemo": "Die bouche isst die Quiche.", "note": "", "acc": ["la bouche", "bouche"], "say": "la bouche", "cog": "", "id": 76}, {"p": 178, "de": "etwas schreiben", "en": "écrire qc", "ipa": "ekʀiʀ", "pos": "verb", "ex": "J'aime {écrire} des histoires.", "exd": "Ich schreibe gern Geschichten.", "hint": "Englisch: to write, klingt mit „é-kr“.", "mnemo": "écrire: erst é, dann kritzeln.", "note": "j'écris, il écrit, nous écrivons, ils écrivent", "acc": ["écrire qc", "écrire", "écrire quelque chose"], "say": "écrire quelque chose", "cog": "", "id": 77}, {"p": 178, "de": "etwas lesen", "en": "lire qc", "ipa": "liʀ", "pos": "verb", "ex": "Elle va {lire} un livre.", "exd": "Sie wird ein Buch lesen.", "hint": "Vier Buchstaben.", "mnemo": "lire und livre (Buch) gehören zusammen.", "note": "je lis, il lit, nous lisons, ils lisent", "acc": ["lire qc", "lire", "lire quelque chose"], "say": "lire quelque chose", "cog": "", "id": 78}, {"p": 178, "de": "etwas mit jemandem teilen", "en": "partager qc avec qn", "ipa": "paʀtaʒe", "pos": "verb", "ex": "Je vais {partager} mon repas avec toi.", "exd": "Ich teile mein Essen mit dir.", "hint": "Steckt „Part“ (Teil) drin.", "mnemo": "Part = Teil: partager = teilen.", "note": "nous partageons (mit e)", "acc": ["partager qc avec qn", "partager", "partager avec", "partager quelque chose avec quelqu'un"], "say": "partager quelque chose avec quelqu'un", "cog": "", "id": 79}, {"p": 178, "de": "etwas aufnehmen, aufzeichnen", "en": "enregistrer qc", "ipa": "ɑ̃ʀəʒistʀe", "pos": "verb", "ex": "On va {enregistrer} une chanson.", "exd": "Wir werden ein Lied aufnehmen.", "hint": "Hat mit „Register“ zu tun.", "mnemo": "Etwas ins Register eintragen = aufnehmen.", "note": "", "acc": ["enregistrer qc", "enregistrer", "enregistrer quelque chose"], "say": "enregistrer quelque chose", "cog": "", "id": 80}, {"p": 178, "de": "Ich bin froh / zufrieden.", "en": "Je suis content(e).", "ipa": "ʒəsɥikɔ̃tɑ̃", "pos": "phrase", "ex": "{Je suis contente}.", "exd": "Ich bin froh.", "hint": "Beginnt mit „Ich bin“.", "mnemo": "Content = zufrieden mit dem Inhalt deines Lebens.", "note": "Mädchen: contente", "acc": ["Je suis content(e).", "je suis content", "je suis contente", "je suis content(e)"], "say": "Je suis content. Je suis contente.", "cog": "", "id": 81}, {"p": 178, "de": "Ich bin wütend.", "en": "Je suis en colère.", "ipa": "ʒəsɥiɑ̃kɔlɛʀ", "pos": "phrase", "ex": "{Je suis en colère} !", "exd": "Ich bin wütend!", "hint": "„Ich bin in Wut.“", "mnemo": "être en colère, in der ich-Form.", "note": "", "acc": ["Je suis en colère.", "je suis en colère"], "say": "Je suis en colère.", "cog": "", "id": 82}, {"p": 178, "de": "Ich habe ein bisschen Angst.", "en": "J'ai un peu peur.", "ipa": "ʒeɛ̃pøpœʀ", "pos": "phrase", "ex": "{J'ai un peu peur} du test.", "exd": "Ich habe ein bisschen Angst vor dem Test.", "hint": "Im Französischen „hat“ man Angst.", "mnemo": "peu = wenig, peur = Angst: nur ein r Unterschied.", "note": "", "acc": ["J'ai un peu peur.", "j'ai un peu peur"], "say": "J'ai un peu peur.", "cog": "", "id": 83}, {"p": 178, "de": "Ich finde das schade.", "en": "Je trouve que c'est dommage.", "ipa": "ʒətʀuvkəsɛdɔmaʒ", "pos": "phrase", "ex": "{Je trouve que c'est dommage}.", "exd": "Ich finde das schade.", "hint": "„Ich finde, dass es schade ist.“", "mnemo": "trouver que + c'est + dommage.", "note": "", "acc": ["Je trouve que c'est dommage.", "je trouve que c'est dommage"], "say": "Je trouve que c'est dommage.", "cog": "", "id": 84}, {"p": 179, "de": "ein Videoclip", "en": "un clip", "ipa": "ɛ̃klip", "pos": "noun", "ex": "Nous faisons {un clip}.", "exd": "Wir machen einen Videoclip.", "hint": "Englisches Wort.", "mnemo": "clip = Clip.", "note": "", "acc": ["un clip", "le clip", "un clip vidéo"], "say": "un clip", "cog": "", "id": 85}, {"p": 179, "de": "ein Mann", "en": "un homme", "ipa": "ɛ̃nɔm", "pos": "noun", "ex": "{L'homme} là-bas est mon prof.", "exd": "Der Mann dort ist mein Lehrer.", "hint": "Mit stummem h.", "mnemo": "Homo sapiens = Mensch, homme.", "note": "l'homme", "acc": ["un homme", "l'homme", "homme"], "say": "un homme", "cog": "", "id": 86}, {"p": 179, "de": "das Lächeln", "en": "le sourire", "ipa": "ləsuʀiʀ", "pos": "noun", "ex": "Elle a un beau {sourire}.", "exd": "Sie hat ein schönes Lächeln.", "hint": "Darin steckt „rire“ (lachen).", "mnemo": "sous-rire = unter dem Lachen: das Lächeln.", "note": "→ rire (lachen)", "acc": ["le sourire", "sourire", "un sourire"], "say": "le sourire", "cog": "", "id": 87}, {"p": 179, "de": "jemanden / etwas beschreiben", "en": "décrire qn / qc", "ipa": "dekʀiʀ", "pos": "verb", "ex": "Je vais {décrire} la photo.", "exd": "Ich beschreibe das Foto.", "hint": "Sieht fast aus wie „schreiben“.", "mnemo": "écrire = schreiben, d-écrire = be-schreiben.", "note": "Formen wie écrire.", "acc": ["décrire qn / qc", "décrire", "décrire quelqu'un", "décrire quelque chose"], "say": "décrire quelqu'un", "cog": "", "id": 88}, {"p": 179, "de": "eine Figur, eine Persönlichkeit", "en": "un personnage", "ipa": "ɛ̃pɛʀsɔnaʒ", "pos": "noun", "ex": "Harry est {un personnage} de film.", "exd": "Harry ist eine Filmfigur.", "hint": "Kommt von „Person“.", "mnemo": "Person + age = personnage.", "note": "Zwei n!", "acc": ["un personnage", "le personnage", "personnage"], "say": "un personnage", "cog": "", "id": 89}, {"p": 179, "de": "eine Frau", "en": "une femme", "ipa": "ynfam", "pos": "noun", "ex": "{La femme} porte une robe.", "exd": "Die Frau trägt ein Kleid.", "hint": "Gesprochen mit a.", "mnemo": "Geschrieben femme, gesprochen „famm“.", "note": "", "acc": ["une femme", "la femme", "femme"], "say": "une femme", "cog": "", "id": 90}, {"p": 179, "de": "kurz", "en": "court / courte", "ipa": "kuʀ kuʀt", "pos": "adj", "ex": "Il a les cheveux {courts}.", "exd": "Er hat kurze Haare.", "hint": "Gegenteil von „long“.", "mnemo": "Kurz und court beginnen mit k-Laut.", "note": "", "acc": ["court / courte", "court", "courte", "courts", "courtes"], "say": "court, courte", "cog": "", "id": 91}, {"p": 179, "de": "braun (Haare)", "en": "brun / brune", "ipa": "bʀɛ̃ bʀyn", "pos": "adj", "ex": "Mon frère est {brun}.", "exd": "Mein Bruder ist braunhaarig.", "hint": "Für Haare.", "mnemo": "brun wie braun: für Haare.", "note": "Für Augen nimmt man marron.", "acc": ["brun / brune", "brun", "brune", "bruns", "brunes"], "say": "brun, brune", "cog": "", "id": 92}, {"p": 179, "de": "blond", "en": "blond / blonde", "ipa": "blɔ̃ blɔ̃d", "pos": "adj", "ex": "Ma sœur est {blonde}.", "exd": "Meine Schwester ist blond.", "hint": "Wie im Deutschen.", "mnemo": "Beim Mädchen hörst du das d.", "note": "", "acc": ["blond / blonde", "blond", "blonde", "blonds", "blondes"], "say": "blond, blonde", "cog": "", "id": 93}, {"p": 179, "de": "rothaarig", "en": "roux / rousse", "ipa": "ʀu ʀus", "pos": "adj", "ex": "La fille est {rousse}.", "exd": "Das Mädchen ist rothaarig.", "hint": "Weibliche Form mit Doppel-s.", "mnemo": "Rousse wie Russ-Rot beim Fuchs: renard roux.", "note": "", "acc": ["roux / rousse", "roux", "rousse"], "say": "roux, rousse", "cog": "", "id": 94}, {"p": 179, "de": "ein Auge, Augen", "en": "un œil / des yeux", "ipa": "ɛ̃nœj dezjø", "pos": "noun", "ex": "J'ai {les yeux} verts.", "exd": "Ich habe grüne Augen.", "hint": "Die Mehrzahl sieht ganz anders aus.", "mnemo": "Ein œil, zwei yeux. Das y sieht aus wie eine Nase zwischen zwei Augen.", "note": "Immer: Elle a LES yeux bleus.", "acc": ["un œil / des yeux", "un œil", "des yeux", "les yeux", "yeux", "un oeil", "l'œil", "l'oeil"], "say": "un œil, des yeux", "cog": "", "id": 95}, {"p": 179, "de": "braun (Augen)", "en": "marron", "ipa": "maʀɔ̃", "pos": "adj", "ex": "Il a les yeux {marron}.", "exd": "Er hat braune Augen.", "hint": "Wie eine Esskastanie.", "mnemo": "Marone = braun.", "note": "unveränderlich: nie marrons", "acc": ["marron"], "say": "marron", "cog": "", "id": 96}, {"p": 179, "de": "etwas tragen (Kleidung)", "en": "porter qc", "ipa": "pɔʀte", "pos": "verb", "ex": "Aujourd'hui, je vais {porter} une jupe.", "exd": "Heute werde ich einen Rock tragen.", "hint": "Wie der Gepäckträger.", "mnemo": "Ein Porter trägt Koffer.", "note": "", "acc": ["porter qc", "porter", "porter quelque chose"], "say": "porter quelque chose", "cog": "", "id": 97}, {"p": 179, "de": "eine Mütze, Kappe", "en": "une casquette", "ipa": "ynkaskɛt", "pos": "noun", "ex": "Il porte {une casquette}.", "exd": "Er trägt eine Mütze.", "hint": "Beginnt wie „Kask“.", "mnemo": "Cap = casquette.", "note": "", "acc": ["une casquette", "la casquette", "casquette"], "say": "une casquette", "cog": "", "id": 98}, {"p": 179, "de": "ein Rock", "en": "une jupe", "ipa": "ynʒyp", "pos": "noun", "ex": "{Ma jupe} est rouge.", "exd": "Mein Rock ist rot.", "hint": "Weiblich, 4 Buchstaben.", "mnemo": "Im Rock kann man jupp-jupp hüpfen.", "note": "", "acc": ["une jupe", "la jupe", "jupe", "ma jupe"], "say": "une jupe", "cog": "", "id": 99}, {"p": 179, "de": "eine Jeans", "en": "un jean", "ipa": "ɛ̃dʒin", "pos": "noun", "ex": "Je porte {un jean}.", "exd": "Ich trage eine Jeans.", "hint": "Ohne s.", "mnemo": "Wie Jeans, aber Einzahl ohne s.", "note": "Einzahl und männlich.", "acc": ["un jean", "le jean", "jean"], "say": "un jean", "cog": "", "id": 100}, {"p": 179, "de": "ein Kleid", "en": "une robe", "ipa": "ynʀɔb", "pos": "noun", "ex": "Elle porte {une robe} bleue.", "exd": "Sie trägt ein blaues Kleid.", "hint": "Wie „Robe“.", "mnemo": "Die Robe ist ein Kleid.", "note": "", "acc": ["une robe", "la robe", "robe"], "say": "une robe", "cog": "", "id": 101}, {"p": 179, "de": "ein Hemd", "en": "une chemise", "ipa": "ynʃəmiz", "pos": "noun", "ex": "Mon père porte {une chemise}.", "exd": "Mein Vater trägt ein Hemd.", "hint": "Weiblich!", "mnemo": "chemise = Hemd: DIE chemise, obwohl DAS Hemd.", "note": "", "acc": ["une chemise", "la chemise", "chemise"], "say": "une chemise", "cog": "", "id": 102}, {"p": 179, "de": "eine Bluse", "en": "un chemisier", "ipa": "ɛ̃ʃəmizje", "pos": "noun", "ex": "Ma mère porte {un chemisier} blanc.", "exd": "Meine Mutter trägt eine weiße Bluse.", "hint": "Wie „Hemd“ mit anderer Endung, männlich.", "mnemo": "chemise + r hinten: die Bluse. Männlich!", "note": "", "acc": ["un chemisier", "le chemisier", "chemisier"], "say": "un chemisier", "cog": "", "id": 103}, {"p": 179, "de": "ein T-Shirt", "en": "un t-shirt", "ipa": "ɛ̃tiʃœʀt", "pos": "noun", "ex": "J'ai {un t-shirt} vert.", "exd": "Ich habe ein grünes T-Shirt.", "hint": "Englisches Wort.", "mnemo": "Wie im Deutschen.", "note": "", "acc": ["un t-shirt", "le t-shirt", "t-shirt", "un tee-shirt"], "say": "un t-shirt", "cog": "", "id": 104}, {"p": 179, "de": "ein Pulli", "en": "un pull", "ipa": "ɛ̃pyl", "pos": "noun", "ex": "Il fait froid. Je mets {un pull}.", "exd": "Es ist kalt. Ich ziehe einen Pulli an.", "hint": "Kurzform von Pullover.", "mnemo": "Pulli ohne i = pull.", "note": "", "acc": ["un pull", "le pull", "pull"], "say": "un pull", "cog": "", "id": 105}, {"p": 179, "de": "eine Jacke", "en": "une veste", "ipa": "ynvɛst", "pos": "noun", "ex": "N'oublie pas {ta veste} !", "exd": "Vergiss deine Jacke nicht!", "hint": "Falscher Freund: Weste.", "mnemo": "Sieht aus wie Weste, ist aber eine Jacke.", "note": "", "acc": ["une veste", "la veste", "veste", "ta veste"], "say": "une veste", "cog": "", "id": 106}, {"p": 179, "de": "ein Anorak", "en": "un anorak", "ipa": "ɛ̃nanɔʀak", "pos": "noun", "ex": "{Mon anorak} est orange.", "exd": "Mein Anorak ist orange.", "hint": "Gleiches Wort.", "mnemo": "Männlich: un anorak.", "note": "", "acc": ["un anorak", "l'anorak", "anorak", "mon anorak"], "say": "un anorak", "cog": "", "id": 107}, {"p": 179, "de": "eine Maske", "en": "un masque", "ipa": "ɛ̃mask", "pos": "noun", "ex": "Il porte {un masque}.", "exd": "Er trägt eine Maske.", "hint": "Anderes Geschlecht als im Deutschen.", "mnemo": "DER masque: männlich!", "note": "Im Französischen männlich!", "acc": ["un masque", "le masque", "masque"], "say": "un masque", "cog": "", "id": 108}, {"p": 180, "de": "ein Blog", "en": "un blog", "ipa": "ɛ̃blɔg", "pos": "noun", "ex": "Ma copine écrit {un blog}.", "exd": "Meine Freundin schreibt einen Blog.", "hint": "Gleiches Wort.", "mnemo": "blog = Blog.", "note": "", "acc": ["un blog", "le blog", "blog"], "say": "un blog", "cog": "", "id": 109}, {"p": 180, "de": "in der sechsten Klasse sein", "en": "être en sixième", "ipa": "ɛtʀɑ̃sizjɛm", "pos": "verb", "ex": "Mon cousin va {être en sixième}.", "exd": "Mein Cousin kommt in die sixième.", "hint": "être + en + Klasse.", "mnemo": "Wie „Je suis en 5e.“", "note": "", "acc": ["être en sixième", "être en 6e"], "say": "être en sixième", "cog": "", "id": 110}, {"p": 180, "de": "für die Schule lernen (seine Lektionen)", "en": "apprendre ses leçons", "ipa": "apʀɑ̃dʀseləsɔ̃", "pos": "verb", "ex": "Je dois {apprendre mes leçons}.", "exd": "Ich muss für die Schule lernen.", "hint": "lernen + seine Lektionen", "mnemo": "Verb apprendre plus leçons.", "note": "", "acc": ["apprendre ses leçons", "apprendre mes leçons", "apprendre les leçons"], "say": "apprendre ses leçons", "cog": "", "id": 111}, {"p": 180, "de": "gute Ergebnisse haben", "en": "avoir de bons résultats", "ipa": "avwaʀdəbɔ̃ʀezylta", "pos": "verb", "ex": "Je veux {avoir de bons résultats}.", "exd": "Ich will gute Ergebnisse haben.", "hint": "haben + gute + Ergebnisse", "mnemo": "avoir + bons + résultats.", "note": "Im Buch steht: avoir des bons résultats.", "acc": ["avoir de bons résultats", "avoir des bons résultats"], "say": "avoir de bons résultats", "cog": "", "id": 112}], "boxes": [{"title": "Die Klassen im Collège (S. 174)", "rows": [["la 6e (11 ans)", "6. Klasse"], ["la 5e (12 ans)", "7. Klasse"], ["la 4e (13 ans)", "8. Klasse"], ["la 3e (14 ans)", "9. Klasse"]], "warn": ["Je suis en 5e.", "Ich bin in der 7. Klasse. In Frankreich wird rückwärts gezählt!"]}, {"title": "Ordnungszahlen (S. 175)", "rows": [["le premier / la première", "1."], ["le second / la seconde", "2."], ["le / la deuxième", "2."], ["troisième", "3."], ["quatrième", "4."], ["cinquième", "5."], ["sixième", "6."], ["septième", "7."], ["huitième", "8."], ["neuvième", "9."], ["dixième", "10."], ["onzième", "11."]]}, {"title": "Mengenangaben mit de (S. 176)", "rows": [["J'ai beaucoup de devoirs.", "Ich habe viele Hausaufgaben."], ["J'ai trop de devoirs.", "Ich habe zu viele Hausaufgaben."], ["J'ai peu de devoirs.", "Ich habe wenige Hausaufgaben."], ["Je n'ai pas de devoirs.", "Ich habe keine Hausaufgaben."], ["Je n'ai plus de devoirs.", "Ich habe keine Hausaufgaben mehr."]], "warn": ["beaucoup de devoirs (nie: des)", "Nach der Menge steht nur de, vor Vokal d'."]}, {"title": "Die Gefühle (S. 178)", "rows": [["Je suis content(e).", "Ich bin froh / zufrieden."], ["Je suis en colère.", "Ich bin wütend."], ["Je suis triste.", "Ich bin traurig."], ["J'ai un peu peur.", "Ich habe ein bisschen Angst."], ["Je trouve que c'est dommage.", "Ich finde das schade."], ["J'espère que …", "Ich hoffe, dass …"]]}, {"title": "Die Kleidung (S. 179)", "rows": [["une casquette", "eine Mütze"], ["une jupe", "ein Rock"], ["un pantalon", "eine Hose"], ["un jean", "eine Jeans"], ["une robe", "ein Kleid"], ["une chemise", "ein Hemd"], ["un chemisier", "eine Bluse"], ["un t-shirt", "ein T-Shirt"], ["un pull", "ein Pulli"], ["des chaussures (f.)", "Schuhe"], ["une veste", "eine Jacke"], ["un anorak", "ein Anorak"]]}, {"title": "Au collège (S. 180)", "rows": [["la rentrée", "der Schuljahresbeginn"], ["être en sixième", "in der sechsten Klasse sein"], ["un emploi du temps", "ein Stundenplan"], ["apprendre ses leçons", "für die Schule lernen"], ["une matière", "ein Schulfach"], ["avoir des bons résultats", "gute Ergebnisse haben"]]}, {"title": "Schon gelernt: Tu te rappelles? (S. 174)", "rows": [["les vacances", "die Ferien"], ["la fin", "das Ende"], ["une salle", "ein Saal, ein Raum"], ["retrouver qn", "jemanden treffen"], ["la cour", "der Hof"], ["un cours", "eine Unterrichtsstunde"], ["beaucoup", "viel"], ["un peu", "ein wenig"]]}], "meta": {"title": "Vokabeltrainer Découvertes 2 Unité 1", "h1": "Vokabeltrainer: La rentrée des amis", "eyebrow": "Découvertes 2 · Unité 1 · Buch S. 174–180 · Deutsch → Französisch", "key": "vt-dec2-u1-174", "book": "Découvertes 2", "unit": "1", "pages": "174–180", "range": "la rentrée – un blog", "target": "Französisch", "speech_lang": "fr-FR", "pdf": "Französisch Decouverte 2 OCR.pdf", "pdf_pages": [[95, "S. 174–175"], [96, "S. 176–177"], [97, "S. 178–179"], [98, "S. 180–181"]], "tags": ["school", "language"], "md_name": "Vokabeltest Unité 1 – S. 174–180.md", "html_name": "Vokabeltrainer Unité 1 – S. 174–180.html"}};
+const ITEMS = DATA.items, BYID = {};
+ITEMS.forEach(it => BYID[it.id] = it);
+const POS = {noun:"Nomen", verb:"Verb", adj:"Adjektiv", adv:"Adverb", phrase:"Wendung"};
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const KEY = "vt-dec2-u1-174";
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+let leit = store.get(KEY + "-kartei", {});
+let prefs = Object.assign({mode:"type", set:"all"}, store.get(KEY + "-prefs", {}));
+const boxOf = id => leit[id] || 1;
+function setBox(id, b){ leit[id] = Math.max(1, Math.min(5, b)); store.set(KEY + "-kartei", leit); }
+
+function norm(s){
+  let t = String(s).toLowerCase().replace(/[’`´]/g, "'").replace(/\((to|pl)\)/g, " ")
+    .replace(/\b(sb|sth|somebody|something|someone)\b\.?/g, " ")
+    .replace(/[®™]/g, "").replace(/(\d)\s+(?=[a-zäöüµ%°])/g, "$1").replace(/[-–]/g, " ").replace(/[().,!?;:…"“”„\/\\&+]/g, " ").replace(/\s+/g, " ").trim();
+  t = t.replace(/^to /, "").replace(/^(a|an|the) (?!cooking)/, "");
+  return t.trim();
+}
+function lev(a, b){
+  const m = a.length, n = b.length; if(!m) return n; if(!n) return m;
+  let prev = Array.from({length:n+1}, (_, j) => j);
+  for(let i = 1; i <= m; i++){
+    const cur = [i];
+    for(let j = 1; j <= n; j++) cur[j] = Math.min(prev[j]+1, cur[j-1]+1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[n];
+}
+function shuffle(a){ for(let i = a.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function poolIds(){
+  let list = ITEMS;
+  if(/^\d+$/.test(prefs.set)) list = ITEMS.filter(x => String(x.p) === prefs.set);
+  if(prefs.set === "weak"){ list = ITEMS.filter(x => boxOf(x.id) <= 2); if(!list.length) list = ITEMS; }
+  return list.map(x => x.id);
+}
+
+let S;
+function startRound(ids){
+  S = {queue: shuffle(ids.slice()), i:0, points:0, max:0, first:{}, repeats:{}, hints:new Set(), tries:0, answered:false, flipped:false};
+  $("#endcard").hidden = true; $("#qcard").hidden = false;
+  renderQ();
+}
+const cur = () => BYID[S.queue[S.i]];
+
+function exHTML(it, reveal){
+  return esc(it.ex).replace(/\{(.+?)\}/, (_, w) => reveal ? "<b>" + w + "</b>" : "<b>" + w.replace(/[^\s]/g, "_") + "</b>");
+}
+function lettersOf(it){
+  return it.acc[0].split(" ").map(w => w[0] + " " + "_ ".repeat(Math.max(0, w.length-1)).trim()).join("   ");
+}
+function solutionHTML(it){
+  let h = '<div class="solution"><div class="en">' + esc(it.en) + ' <span class="ipa">[' + esc(it.ipa) + ']</span>'
+    + (FR ? sayBtn(it.say, "Wort") + sayBtn(sentence(it), "Satz") : '<button class="btn speak" data-say="' + esc(it.acc[0]) + '">Anhören</button>') + '</div>'
+    + '<p>' + exHTML(it, true) + '</p>' + (it.exd ? '<p class="small">' + esc(it.exd) + '</p>' : '');
+  if(it.note) h += '<p class="note">' + esc(it.note) + '</p>';
+  h += '<p class="small"><b>Eselsbrücke:</b> ' + esc(it.mnemo) + '</p>';
+  if(it.cog) h += '<p class="cog">Verwandte Wörter: ' + esc(it.cog) + '</p>';
+  return h + '</div>';
+}
+
+function renderQ(){
+  if(S.i >= S.queue.length) return renderEnd();
+  const it = cur();
+  S.hints = new Set(); S.tries = 0; S.answered = false; S.flipped = false;
+  $("#prompt").textContent = it.de;
+  $("#c-page").textContent = "S. " + it.p;
+  $("#c-pos").textContent = POS[it.pos] || it.pos;
+  $("#pos").textContent = (S.i+1) + " / " + S.queue.length;
+  $("#barfill").style.width = (100 * S.i / S.queue.length) + "%";
+  $("#pts").textContent = S.points + " Punkte";
+  $("#hintbox").hidden = true; $("#hintbox").innerHTML = "";
+  $("#fb").hidden = true; $("#fb").className = "fb"; $("#fb").style.background = "";
+  document.querySelectorAll("#hintBtns .btn").forEach(b => b.disabled = false);
+  $("#hintBtns").hidden = false;
+  const m = prefs.mode;
+  $("#typeArea").hidden = m !== "type";
+  $("#mcArea").hidden = m !== "mc";
+  $("#skipBtn").hidden = m === "cards";
+  $("#flipBtn").hidden = m !== "cards";
+  $("#yesBtn").hidden = $("#noBtn").hidden = true;
+  $("#nextBtn").hidden = true;
+  if(m === "type"){ $("#answer").value = ""; $("#answer").disabled = false; $("#checkBtn").disabled = false; focusInput(); }
+  if(m === "mc") renderMC(it);
+  renderKartei();
+}
+// Touch devices (iPhone/iPad): never auto-focus the text field, or the keyboard pops up on every tap (hint, next card).
+const TOUCH = (() => { try{ return matchMedia("(hover: none) and (pointer: coarse)").matches; }catch(e){ return false; } })();
+function focusInput(){ if(TOUCH) return; try{ $("#answer").focus({preventScroll:true}); }catch(e){} }
+
+function renderMC(it){
+  const same = ITEMS.filter(x => x.id !== it.id && x.pos === it.pos && x.en !== it.en);
+  const others = ITEMS.filter(x => x.id !== it.id && x.en !== it.en);
+  const picks = [];
+  for(const x of shuffle(same.slice()).concat(shuffle(others.slice()))){ if(picks.length >= 3) break; if(!picks.some(p => p.en === x.en)) picks.push(x); }
+  const opts = shuffle([it].concat(picks));
+  const box = $("#mcArea"); box.innerHTML = "";
+  opts.forEach(o => {
+    const b = document.createElement("button");
+    b.textContent = o.en; b.dataset.ok = o.id === it.id ? "1" : "0";
+    b.addEventListener("click", () => {
+      if(S.answered) return;
+      const ok = b.dataset.ok === "1";
+      box.querySelectorAll("button").forEach(x => { x.disabled = true; if(x.dataset.ok === "1") x.classList.add("right"); });
+      if(!ok) b.classList.add("wrong");
+      finish(ok);
+    });
+    box.appendChild(b);
+  });
+}
+
+function showHint(kind){
+  if(S.answered) return;
+  const it = cur(); S.hints.add(kind);
+  const label = {hint:"Tipp", mnemo:"Eselsbrücke", letters:"Anfangsbuchstaben", ex:"Beispielsatz"}[kind];
+  let body = kind === "hint" ? esc(it.hint) : kind === "mnemo" ? esc(it.mnemo)
+    : kind === "letters" ? '<span class="letters">' + esc(lettersOf(it)) + '</span>' : exHTML(it, false) + (it.exd ? "<br><small>" + esc(it.exd) + "</small>" : "");
+  const hb = $("#hintbox"); hb.hidden = false;
+  hb.insertAdjacentHTML("beforeend", "<p><b>" + label + "</b>" + body + "</p>");
+  document.querySelector('#hintBtns [data-hint="' + kind + '"]').disabled = true;
+  if(prefs.mode === "type") focusInput();
+}
+
+// ---- Answer matching (Jan, 11.11.2026): the sense counts, not the exact wording ----
+// 1) exact (after norm)  2) same core words: small words (to, a, the, I'm, is, get …) ignored,
+//    word forms ignored (cook / cooking / cooked, light / lights)  3) small typo in a core word.
+// No synonyms: the core word itself must be there. Prepositions that belong to the phrase (good AT) must be there.
+const FILLER = new Set(("a an the to sb sth somebody something someone one oneself pl i me my mine you your he him his she her it its " +
+  "we us our they them their this that these those am is are was were be been being get gets got getting gotten do does did done " +
+  "will would shall should can could may might must m s re ve ll d doing going gonna and or der die das den dem des ein eine einen einem einer").split(" "));
+function stem(w){
+  if(w.length <= 3 || /\d/.test(w)) return w;
+  let s = w;
+  if(/ie[sd]$/.test(s) && s.length > 4) s = s.slice(0, -3) + "y";
+  else if(/ing$/.test(s) && s.length > 5) s = s.slice(0, -3);
+  else if(/ed$/.test(s) && s.length > 4) s = s.slice(0, -2);
+  else if(/(s|x|z|ch|sh)es$/.test(s)) s = s.slice(0, -2);
+  else if(/[^su]s$/.test(s)) s = s.slice(0, -1);
+  if(/([b-df-hj-np-tv-z])\1$/.test(s) && !/(ll|ss|zz|ff)$/.test(s)) s = s.slice(0, -1);
+  if(s.length > 3 && /e$/.test(s)) s = s.slice(0, -1);
+  return s;
+}
+function core(s){
+  return norm(s).replace(/(\d)([a-zäöüß]{3,})/g, "$1 $2").replace(/n't\b/g, " not").replace(/'/g, " ").split(" ")
+    .filter(w => w && !FILLER.has(w)).map(stem);
+}
+// typo: same first letter, 1 wrong letter from 6 letters, 2 from 9 (short words like brake/break or east/west are never "typos")
+function nearWord(e, u){ if(e[0] !== u[0]) return false; const d = lev(e, u); return (d <= 1 && e.length >= 6) || (d <= 2 && e.length >= 9); }
+// Rival words: answers of items whose German word is related (e.g. all the "kochen" words: boil / make tea / cook),
+// plus the item's `wrong` options. Extra words in a sentence are fine, rival words are not ("cook boil fry").
+const DE_SKIP = new Set("welche welcher welches welchen welchem heißt nennt werden haben einen einem einer nicht".split(" "));
+function deWords(s){ return String(s).toLowerCase().replace(/\(.*?\)|„.*?“|".*?"/g, " ").split(/[^a-zäöüß]+/).filter(w => w.length >= 5 && !DE_SKIP.has(w)); }
+const RIVALS = {};
+function rivals(it){
+  if(RIVALS[it.id]) return RIVALS[it.id];
+  const mine = new Set(it.acc.concat(it.en).flatMap(core)), dw = new Set(deWords(it.de)), r = new Set((it.wrong || []).flatMap(core));
+  ITEMS.forEach(o => { if(o.id !== it.id && deWords(o.de).some(w => dw.has(w))) o.acc.concat(o.en).flatMap(core).forEach(w => r.add(w)); });
+  mine.forEach(w => r.delete(w));
+  core(String(it.ex || "").replace(/[{}]/g, "")).forEach(w => r.delete(w));   // words of the own example sentence are never rivals
+  return RIVALS[it.id] = r;
+}
+// ---- French (meta.speech_lang "fr…"): article and gender count, missing accents count half ----
+const FR = String(DATA.meta.speech_lang || "").startsWith("fr");
+function normFR(s){ return String(s).toLowerCase().replace(/[’`´]/g, "'").replace(/œ/g, "oe").replace(/\b(qn|qc)\b/g, " ").replace(/[.!?…:;"«»]/g, " ").replace(/\s*([\/,])\s*/g, " / ").replace(/'\s+/g, "'").replace(/\s+/g, " ").trim(); }
+const deFR = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
+function splitArt(s){ const m = s.match(/^(un |une |le |la |les |des |l')(.+)$/); return m ? [m[1].trim(), m[2]] : ["", s]; }
+function judgeFR(v, it){
+  const n = normFR(v); if(!n) return "";
+  const A = [...new Set(it.acc.concat(it.en).map(normFR))];
+  if(A.includes(n)) return "exact";
+  const parts = n.split(" / ");
+  if(parts.length > 1 && parts.every(p => A.includes(p) || A.some(a => a.split(" / ").includes(p)))) return "exact";
+  if(A.some(a => deFR(a) === deFR(n))) return "accent";
+  const [ua, ub] = splitArt(n);
+  for(const a of A){
+    const [ea, eb] = splitArt(a);
+    if(ea && !ua && deFR(eb) === deFR(ub)) return "noart";
+    if(ea === ua && eb.length >= 6 && ub[0] === eb[0] && lev(deFR(eb), deFR(ub)) === 1 && !ITEMS.some(o => o.id !== it.id && o.acc.some(x => splitArt(normFR(x))[1] === ub))) return "typo";
+  }
+  return "";
+}
+const wrongArticle = (v, it) => { const [ua, ub] = splitArt(normFR(v)); return !!ua && it.acc.some(a => { const [ea, eb] = splitArt(normFR(a)); return ea && ea !== ua && deFR(eb) === deFR(ub); }); };
+const canSay = x => window.SOUNDS ? !!window.SOUNDS[x] : !FR;
+const sayBtn = (x, label) => canSay(x) ? '<button class="btn speak" data-say="' + esc(x) + '">🔊 ' + label + '</button>' : '';
+const sentence = it => String(it.ex).replace(/[{}]/g, "");
+function judge(v, it){
+  if(FR) return judgeFR(v, it);
+  const all = it.acc.concat(it.en || []);
+  const n = norm(v), ns = n.replace(/ /g, ""), accs = all.map(norm);
+  if(accs.includes(n) || accs.some(a => a.replace(/ /g, "") === ns)) return "exact";
+  const U = core(v); if(!U.length) return "";
+  const R = rivals(it), numeric = all.some(a => /\d/.test(a));   // other numbers only matter when the answer is a number or model
+  for(const a of all){
+    const E = core(a); if(!E.length) continue;
+    const used = new Set(); let typo = false, ok = true;
+    for(const e of E){
+      let j = U.findIndex((u, k) => !used.has(k) && u === e);
+      if(j < 0){ j = U.findIndex((u, k) => !used.has(k) && nearWord(e, u)); if(j >= 0) typo = true; }
+      if(j < 0){ ok = false; break; }
+      used.add(j);
+    }
+    if(!ok) continue;
+    const extra = U.filter((u, k) => !used.has(k));
+    // a whole sentence is fine ("Who is going to do the cooking this evening?"); not fine: rival answers, other numbers/models
+    if(extra.length > 10 || extra.some(u => (numeric && /\d/.test(u)) || R.has(u))) continue;
+    return typo ? "typo" : "close";
+  }
+  return "";
+}
+function check(){
+  if(S.answered) return next();
+  const inp = $("#answer"), v = inp.value;
+  if(!v.trim()){ inp.classList.remove("shake"); void inp.offsetWidth; inp.classList.add("shake"); return; }
+  const it = cur(), how = judge(v, it);
+  if(how) return finish(true, v, how);
+  const n = norm(v), d = Math.min(...it.acc.map(a => lev(norm(a), n)));
+  const near = (d === 1 && n.length >= 3) || (d === 2 && n.length >= 8);
+  if(S.tries === 0){
+    S.tries++;
+    const fb = $("#fb"); fb.hidden = false;
+    fb.className = "fb near";
+    fb.innerHTML = near ? '<span class="verdict">Fast! Prüfe die Rechtschreibung.</span><span class="small">Ein Buchstabe stimmt noch nicht. Versuch es nochmal.</span>'
+                        : '<span class="verdict">Noch nicht richtig.</span><span class="small">Nimm einen Tipp oder die Eselsbrücke und versuch es nochmal.</span>';
+    inp.select(); return;
+  }
+  finish(false, v);
+}
+
+function finish(ok, given, how){
+  const it = cur(); S.answered = true;
+  if(how === "typo" || how === "accent" || how === "noart") S.hints.add("spelling");   // typo, accent, article: still right, one point less
+  const firstTime = !(it.id in S.first);
+  const pts = ok ? Math.max(1, 3 - S.hints.size - S.tries) : 0;
+  if(firstTime){ S.first[it.id] = ok; S.max += 3; S.points += pts; }
+  if(ok){ if(S.hints.size <= 1 && S.tries === 0) setBox(it.id, boxOf(it.id) + 1); }
+  else {
+    setBox(it.id, 1);
+    const r = S.repeats[it.id] || 0;
+    if(r < 2){ S.repeats[it.id] = r + 1; S.queue.splice(Math.min(S.queue.length, S.i + 4), 0, it.id); }
+  }
+  const fb = $("#fb"); fb.hidden = false; fb.className = "fb " + (ok ? "good" : "bad");
+  let head = ok ? (pts === 3 ? "Richtig! +3" : "Richtig! +" + pts) : "Leider falsch – das Wort kommt gleich nochmal.";
+  if(ok && how === "close") head += ' <span class="small">Der Sinn stimmt. Merk dir die genaue Form unten.</span>';
+  if(ok && how === "typo") head += ' <span class="small">Fast richtig geschrieben. Achte auf die Schreibweise unten.</span>';
+  if(ok && how === "accent") head += ' <span class="small">Richtig, aber achte auf die Akzente (siehe unten).</span>';
+  if(ok && how === "noart") head += ' <span class="small">Richtig, aber lerne das Wort mit Artikel!</span>';
+  if(!ok && given && FR && wrongArticle(given, it)) head += ' <span class="small">Das Wort stimmt, der Artikel ist falsch.</span>';
+  if(!ok && given) head += ' <span class="small">(Deine Antwort: „' + esc(given) + '“)</span>';
+  fb.innerHTML = '<span class="verdict">' + head + '</span>' + solutionHTML(it);
+  $("#hintBtns").hidden = true;
+  if(prefs.mode === "type"){ $("#answer").disabled = true; $("#checkBtn").disabled = true; }
+  $("#skipBtn").hidden = true; $("#flipBtn").hidden = true; $("#yesBtn").hidden = $("#noBtn").hidden = true;
+  $("#nextBtn").hidden = false;
+  $("#pts").textContent = S.points + " Punkte";
+  try{ $("#nextBtn").focus({preventScroll:true}); }catch(e){}
+  renderKartei();
+}
+function next(){ S.i++; renderQ(); }
+
+function flip(){
+  const it = cur(); S.flipped = true;
+  const fb = $("#fb"); fb.hidden = false; fb.className = "fb"; fb.style.background = "var(--bg)";
+  fb.innerHTML = solutionHTML(it);
+  $("#flipBtn").hidden = true; $("#hintBtns").hidden = true;
+  $("#yesBtn").hidden = $("#noBtn").hidden = false;
+  try{ $("#yesBtn").focus({preventScroll:true}); }catch(e){}
+}
+
+function renderEnd(){ try{ if(window.Hub) Hub.report(S.points, S.max); }catch(e){}
+  $("#qcard").hidden = true; $("#endcard").hidden = false;
+  $("#barfill").style.width = "100%";
+  const ids = Object.keys(S.first).map(Number);
+  const right = ids.filter(id => S.first[id]).length;
+  const miss = ids.filter(id => !S.first[id]);
+  const pct = S.max ? Math.round(100 * S.points / S.max) : 0;
+  const grade = pct >= 92 ? "Hervorragend!" : pct >= 80 ? "Sehr gut!" : pct >= 65 ? "Gut gemacht!" : pct >= 50 ? "Weiter üben – du schaffst das!" : "Übung macht den Meister. Nochmal mit Tipps!";
+  let h = '<span class="eyebrow">Runde geschafft</span><div class="big">' + pct + ' %</div>'
+    + '<p style="margin:0"><b>' + grade + '</b> ' + right + ' von ' + ids.length + ' Wörtern beim ersten Versuch richtig, ' + S.points + ' von ' + S.max + ' Punkten.</p>';
+  if(miss.length){
+    h += '<h2 style="font-size:18px">Diese Wörter üben</h2><ul class="miss">'
+      + miss.map(id => '<li>' + esc(BYID[id].de) + ' → <b>' + esc(BYID[id].en) + '</b></li>').join("") + '</ul>';
+  }
+  h += '<div class="actions" style="justify-content:flex-start">'
+    + (miss.length ? '<button class="btn signal" id="redoMiss">Fehler wiederholen</button>' : '')
+    + '<button class="btn primary" id="again">Neue Runde</button></div>';
+  $("#endbody").innerHTML = h;
+  if(miss.length) $("#redoMiss").addEventListener("click", () => startRound(miss));
+  $("#again").addEventListener("click", () => startRound(poolIds()));
+  renderKartei();
+}
+
+function renderKartei(){
+  const ids = poolIds(), c = [0,0,0,0,0];
+  ids.forEach(id => c[boxOf(id)-1]++);
+  const now = S && S.i < S.queue.length ? boxOf(cur().id) : 0;
+  $("#kartei").innerHTML = c.map((n, i) => '<div class="fach' + (now === i+1 ? " on" : "") + '"><div class="n">' + n + '</div><div class="l">Fach ' + (i+1) + '</div></div>').join("");
+}
+
+let clip;
+function say(text){
+  if(window.SOUNDS){ const r = window.SOUNDS[text]; if(r){ if(!clip) clip = new Audio(); clip.src = r.audio; clip.play().catch(() => {}); } return; }
+  if(FR) return;
+  try{
+    if(!("speechSynthesis" in window)) return;
+    const u = new SpeechSynthesisUtterance(text.replace(/\//g, " or "));
+    u.lang = DATA.meta.speech_lang || "en-GB"; u.rate = .9;
+    const v = speechSynthesis.getVoices().find(v => v.lang.replace("_","-").toLowerCase() === (DATA.meta.speech_lang || "en-GB").toLowerCase());
+    if(v) u.voice = v;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* --- Merkkästen + Wortliste --- */
+function renderBoxes(){
+  let h = (DATA.boxes || []).map(B => '<div class="box"><h3>' + esc(B.title) + '</h3><div class="pairs">'
+    + B.rows.map(r => '<div class="e">' + esc(r[0]) + '</div><div class="d">' + esc(r[1]) + '</div>').join("") + '</div>'
+    + (B.warn ? '<div class="warn"><span class="bang">!</span><span><b>' + esc(B.warn[0]) + '</b><br>' + esc(B.warn[1]) + '</span></div>' : '') + '</div>').join("");
+  h += '<div class="box"><h3>Aufgepasst! (Hinweise aus dem Buch)</h3><div class="notes">'
+    + ITEMS.filter(x => x.note && !/^Merkkasten|^Siehe Merkkasten/.test(x.note)).map(x => '<div class="warn"><span class="bang">!</span><span><b>' + esc(x.en) + '</b> – ' + esc(x.note) + '</span></div>').join("")
+    + '</div></div>';
+  const cogs = ITEMS.filter(x => x.cog);
+  if(cogs.length) h += '<div class="box"><h3>Verwandte Wörter (F = Französisch, L = Latein)</h3><div class="pairs">'
+    + cogs.map(x => '<div class="e">' + esc(x.en) + '</div><div class="d">' + esc(x.cog) + '</div>').join("") + '</div></div>';
+  $("#view-boxes").innerHTML = h;
+}
+function renderList(){
+  let h = '<div class="tbl"><table><thead><tr><th>S.</th><th>Deutsch</th><th>Französisch</th><th>Aussprache</th><th>Fach</th></tr></thead><tbody>'
+    + ITEMS.map(x => '<tr><td class="num">' + x.p + '</td><td>' + esc(x.de) + '</td><td><b>' + esc(x.en) + '</b>' + (FR ? ' ' + sayBtn(x.say, "") : '') + '</td><td class="ipa">[' + esc(x.ipa) + ']</td><td class="num">' + boxOf(x.id) + '</td></tr>').join("")
+    + '</tbody></table></div>'
+    + '<div class="resetrow"><button class="btn ghost" id="resetBtn">Lernkartei zurücksetzen</button><span class="small" id="resetMsg"></span></div>';
+  $("#view-list").innerHTML = h;
+  $("#resetBtn").addEventListener("click", e => {
+    const b = e.currentTarget;
+    if(b.dataset.armed){ leit = {}; store.set(KEY + "-kartei", leit); renderList(); renderKartei(); $("#resetMsg").textContent = "Alle Wörter sind wieder in Fach 1."; }
+    else { b.dataset.armed = "1"; b.textContent = "Ja, wirklich zurücksetzen"; $("#resetMsg").textContent = "Dein Fortschritt geht dabei verloren."; }
+  });
+}
+
+/* --- wiring --- */
+function setMode(m){
+  prefs.mode = m; store.set(KEY + "-prefs", prefs);
+  document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === m ? "true" : "false"));
+}
+document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => { setMode(b.dataset.mode); if(S && S.i < S.queue.length && !S.answered) renderQ(); else if(!S || S.i >= S.queue.length) startRound(poolIds()); }));
+$("#set").addEventListener("change", e => { prefs.set = e.target.value; store.set(KEY + "-prefs", prefs); startRound(poolIds()); });
+$("#restart").addEventListener("click", () => startRound(poolIds()));
+$("#checkBtn").addEventListener("click", check);
+$("#answer").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); check(); } });
+$("#skipBtn").addEventListener("click", () => finish(false));
+$("#nextBtn").addEventListener("click", next);
+$("#flipBtn").addEventListener("click", flip);
+$("#yesBtn").addEventListener("click", () => { $("#fb").style.background = ""; finish(true); });
+$("#noBtn").addEventListener("click", () => { $("#fb").style.background = ""; finish(false); });
+$("#hintBtns").addEventListener("click", e => { const b = e.target.closest("[data-hint]"); if(b && !b.disabled) showHint(b.dataset.hint); });
+document.addEventListener("click", e => { const b = e.target.closest("[data-say]"); if(b) say(b.dataset.say); });
+document.addEventListener("keydown", e => {
+  if(e.key !== "Enter" || !S || $("#view-train").hidden) return;
+  if(S.answered && document.activeElement !== $("#nextBtn") && !$("#nextBtn").hidden){ e.preventDefault(); next(); }
+});
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+  document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === t ? "true" : "false"));
+  ["train","boxes","list"].forEach(v => $("#view-" + v).hidden = v !== t.dataset.view);
+  if(t.dataset.view === "boxes") renderBoxes();
+  if(t.dataset.view === "list") renderList();
+}));
+
+if(FR){
+  const bar = document.createElement("div"); bar.className = "hints"; bar.id = "accents";
+  bar.innerHTML = ["é","è","ê","à","â","ç","ù","î","ô","œ","’"].map(c => '<button type="button" class="btn" data-ch="' + c + '" style="min-width:36px;padding:4px 8px">' + c + '</button>').join("");
+  $("#typeArea").after(bar);
+  bar.addEventListener("click", e => { const b = e.target.closest("[data-ch]"), i = $("#answer"); if(!b || i.disabled) return; const a = i.selectionStart == null ? i.value.length : i.selectionStart; i.setRangeText(b.dataset.ch, a, i.selectionEnd == null ? a : i.selectionEnd, "end"); i.focus(); });
+  new MutationObserver(() => bar.hidden = $("#typeArea").hidden).observe($("#typeArea"), {attributes:true, attributeFilter:["hidden"]});
+}
+setMode(prefs.mode);
+$("#set").value = prefs.set;
+startRound(poolIds());
+</script>
+
+</body>
+</html>

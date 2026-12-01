@@ -1,6 +1,6 @@
 {
- "version": "c4321ceed9",
- "built": "30.11.2026 04:57",
+ "version": "d998cc0835",
+ "built": "01.12.2026 16:01",
  "tests": [
   {
    "path": "tests/kl7/biologie-wirbellose.html",
@@ -37,6 +37,42 @@
    "desc": "English vocabulary, global grid, solstices and time zones · 120 questions",
    "guide": false,
    "order": 20
+  },
+  {
+   "path": "tests/kl7/franzoesisch-unite1-grammatik.html",
+   "title": "Französisch Unité 1 · Grammatik",
+   "area": "kl7",
+   "subject": "Französisch",
+   "desc": "nouveau/beau · vouloir, pouvoir, lire, écrire · qui, que, où · Mengenangaben · 72 Aufgaben",
+   "guide": false,
+   "order": 11
+  },
+  {
+   "path": "tests/kl7/franzoesisch-unite1-hoeren-schreiben.html",
+   "title": "Französisch Unité 1 · Hören, Lesen, Schreiben",
+   "area": "kl7",
+   "subject": "Französisch",
+   "desc": "Hörverstehen · Leseverstehen · Lückentext · Person beschreiben · 39 Aufgaben",
+   "guide": false,
+   "order": 12
+  },
+  {
+   "path": "tests/kl7/franzoesisch-unite1-probearbeit.html",
+   "title": "Französisch Unité 1 · Probearbeit",
+   "area": "kl7",
+   "subject": "Französisch",
+   "desc": "Wie die 1. Klassenarbeit: Hören · Vocabulaire · Grammaire · Écrire",
+   "guide": false,
+   "order": 13
+  },
+  {
+   "path": "tests/kl7/franzoesisch-vokabeln-dec2-u1.html",
+   "title": "Vokabeln Unité 1: La rentrée des amis",
+   "area": "kl7",
+   "subject": "Französisch",
+   "desc": "Découvertes 2 · S. 174–180 · 112 Wörter mit Eselsbrücken und Aussprache",
+   "guide": false,
+   "order": 100
   },
   {
    "path": "tests/kl7/mathe-zuordnungen.html",

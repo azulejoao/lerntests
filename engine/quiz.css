@@ -283,3 +283,11 @@ ul.miss{margin:0;padding-left:18px}
 .ver-switch span{font-size:13px;color:var(--muted)}
 .ver-switch button[aria-pressed="true"]{background:var(--sign);border-color:var(--sign);color:var(--sign-fg)}
 .ver-switch button[aria-pressed="true"] span{color:inherit;opacity:.85}
+
+/* audio players inside questions */
+.wrap audio.q-audio{width:100%;margin-top:8px;display:block}
+@media print{audio{display:none !important}}
+
+/* French tests: reading text and word box */
+.read{margin-top:10px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font:400 15px/1.55 var(--f-body);text-align:left}
+.bank{margin:0 0 8px;padding:8px 12px;border:1.5px dashed var(--line);border-radius:8px;font-size:15px}

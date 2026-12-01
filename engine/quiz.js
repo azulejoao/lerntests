@@ -77,6 +77,7 @@ function textJudge(v, q) {
   const n = tnorm(v), acc = q.accept.map(tnorm);
   if (acc.includes(n)) return "exact";
   if (acc.some(a => deacc(a) === deacc(n))) return "accent";
+  if (q.strict) return "";   // grammar forms: one letter changes the form (écris / écrit), so no typo tolerance
   if (acc.some(a => a.length >= 5 && lev(deacc(a), deacc(n)) <= 1)) return "typo";
   return "";
 }
@@ -164,7 +165,7 @@ function tableCells(q) {
   return out;
 }
 // A cell is {a: number} or {t: ["word", "variant"]}.
-const cellOk = (x) => x.c.t ? !!textJudge(x.el.value, { accept: x.c.t }) : numOk(x.el.value, x.c.a, x.c.tol);
+const cellOk = (x) => x.c.t ? !!textJudge(x.el.value, { accept: x.c.t, strict: cur().strict }) : numOk(x.el.value, x.c.a, x.c.tol);
 const cellShow = (c) => c.show || (c.t ? c.t[0] : fmt(c.a));
 
 // ---------- page ----------
