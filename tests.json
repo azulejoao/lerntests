@@ -1,6 +1,6 @@
 {
- "version": "d998cc0835",
- "built": "01.12.2026 16:01",
+ "version": "e93ecb3725",
+ "built": "02.12.2026 01:55",
  "tests": [
   {
    "path": "tests/kl7/biologie-wirbellose.html",
@@ -109,6 +109,15 @@
    "desc": "Two versions: a 60-second elevator speech or a 60-minute talk about the cumulonimbus cloud",
    "guide": true,
    "order": 200
+  },
+  {
+   "path": "tests/kl7/religion-islam-wortschatz.html",
+   "title": "Religion · Wortschatz Islam",
+   "area": "kl7",
+   "subject": "Religion",
+   "desc": "Wortschatzblatt Islam: Grundbegriffe, Moschee, 5 Säulen, halal/haram · 103 Aufgaben",
+   "guide": false,
+   "order": 10
   }
  ]
 }

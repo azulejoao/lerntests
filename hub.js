@@ -8,7 +8,7 @@
 
   // Jump bar: one button per subject, built from tests.json, so new tests and subjects appear by themselves.
   var ICONS = { "Biologie": "🧬", "Englisch": "🇬🇧", "Erdkunde BiLi": "🌍", "Mathe": "📐", "Presentations": "🎤", "Português (Brasil)": "🇧🇷",
-                "Produkte": "📦", "Systeme": "⚙️", "Urologie": "🩺", "Deutsch": "📖", "Französisch": "🇫🇷", "Geschichte": "🏛️", "Musik": "🎵" };
+                "Produkte": "📦", "Systeme": "⚙️", "Urologie": "🩺", "Deutsch": "📖", "Französisch": "🇫🇷", "Geschichte": "🏛️", "Musik": "🎵", "Religion": "🕊️" };
   var AREA_SHORT = { kl7: "Kl. 7", kl2: "Kl. 2", sprachen: "Sprachen", riwo: "RiWo" };
   var HUBKEY = function (t) { return t.area + "/" + (t.subject || ""); };
   // The overview lets each device pick the classes it shows; the bar follows that choice.
