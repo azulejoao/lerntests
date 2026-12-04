@@ -153,6 +153,7 @@ td.num{font-variant-numeric:tabular-nums;color:var(--muted)}
         <option value="276">Nur S. 276</option>
         <option value="weak">Schwache Wörter (Fach 1–2)</option>
       </select>
+      <button class="btn ghost" id="dirBtn" aria-label="Abfragerichtung tauschen"></button>
       <button class="btn ghost" id="restart">Neu mischen</button>
     </div>
 
@@ -220,7 +221,10 @@ const store = {
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 };
 let leit = store.get(KEY + "-kartei", {});
-let prefs = Object.assign({mode:"type", set:"all"}, store.get(KEY + "-prefs", {}));
+let prefs = Object.assign({mode:"type", set:"all", dir:"de"}, store.get(KEY + "-prefs", {}));
+// Direction (Jan, 04.12.2026): "de" = German → foreign (default), "rev" = foreign → German. Sound only ever for the foreign word.
+const REV = () => prefs.dir === "rev";
+const TARGET = DATA.meta.target || "Englisch";
 const boxOf = id => leit[id] || 1;
 function setBox(id, b){ leit[id] = Math.max(1, Math.min(5, b)); store.set(KEY + "-kartei", leit); }
 
@@ -261,10 +265,10 @@ function exHTML(it, reveal){
   return esc(it.ex).replace(/\{(.+?)\}/, (_, w) => reveal ? "<b>" + w + "</b>" : "<b>" + w.replace(/[^\s]/g, "_") + "</b>");
 }
 function lettersOf(it){
-  return it.acc[0].split(" ").map(w => w[0] + " " + "_ ".repeat(Math.max(0, w.length-1)).trim()).join("   ");
+  return (REV() ? deFirst(it) : it.acc[0]).split(" ").filter(Boolean).map(w => w[0] + " " + "_ ".repeat(Math.max(0, w.length-1)).trim()).join("   ");
 }
 function solutionHTML(it){
-  let h = '<div class="solution"><div class="en">' + esc(it.en) + ' <span class="ipa">[' + esc(it.ipa) + ']</span>'
+  let h = '<div class="solution">' + (REV() ? '<div class="en">' + esc(it.de) + '</div>' : '') + '<div class="en"' + (REV() ? ' style="font-size:18px"' : '') + '>' + esc(it.en) + ' <span class="ipa">[' + esc(it.ipa) + ']</span>'
     + (window.SOUNDS && SOUNDS[it.acc[0]] ? '<button class="btn speak" data-say="' + esc(it.acc[0]) + '">Anhören</button>' : '') + '</div>'
     + '<p>' + exHTML(it, true) + '</p>';
   if(it.note) h += '<p class="note">' + esc(it.note) + '</p>';
@@ -273,11 +277,49 @@ function solutionHTML(it){
   return h + '</div>';
 }
 
+// ---- Reverse direction: judge the German meaning. Article and small words optional, any one meaning counts ----
+const DE_FILL = new Set("der die das den dem des ein eine einen einem einer zu jn jm js etw etwas jemanden jemandem jemand sich sb sth".split(" "));
+const deFold = s => String(s).toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss");
+const deW = s => deFold(s).replace(/[’`´]/g, "'").replace(/[-–]/g, " ").replace(/[().,!?;:…"“”„=\/\\&+]/g, " ").split(/\s+/).filter(w => w && !DE_FILL.has(w));
+function deAlts(it){
+  const base = String(it.de).replace(/„.*?“/g, " ").replace(/\b(der|die|das)\/(der|die|das)\b/g, "").replace(/([a-zäöüß])\/(in|innen)\b/g, "$1").replace(/\(=[^)]*\)/g, " ");
+  const out = [];
+  base.split(/[,;\/]| oder /).forEach(p => [p.replace(/\(([^)]*)-\)/g, "$1").replace(/\(([^)]*)\)/g, "$1"), p.replace(/\([^)]*\)/g, " ")].forEach(x => { const w = deW(x); if(w.length && !out.some(o => o.join(" ") === w.join(" "))) out.push(w); }));
+  return out;
+}
+function judgeDE(v, it){
+  const U = deW(String(v).replace(/„.*?“/g, " ")); if(!U.length) return "";
+  let best = "";
+  for(const E of deAlts(it)){
+    if(E.join(" ") === U.join(" ")) return "exact";
+    const used = new Set(); let typo = false, ok = true;
+    for(const e of E){
+      let j = U.findIndex((u, k) => !used.has(k) && u === e);
+      if(j < 0){ j = U.findIndex((u, k) => !used.has(k) && u[0] === e[0] && ((e.length >= 6 && lev(e, u) <= 1) || (e.length >= 9 && lev(e, u) <= 2))); if(j >= 0) typo = true; }
+      if(j < 0){ ok = false; break; }
+      used.add(j);
+    }
+    if(ok && U.length - used.size <= 3) best = typo ? (best || "typo") : "close";
+  }
+  return best;
+}
+const deFirst = it => String(it.de).split(/[,;]/)[0].replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim();
+function wordSay(it){   // foreign word only, never German
+  const k = it.say || it.acc[0];
+  if(window.SOUNDS) return SOUNDS[k] ? k : "";
+  return "";
+}
+function setDirLabel(){
+  $("#dirBtn").textContent = (REV() ? TARGET + " → Deutsch" : "Deutsch → " + TARGET) + "  ⇄";
+  $("#answer").placeholder = (REV() ? "Deutsch" : TARGET) + " eingeben …";
+}
+
 function renderQ(){
   if(S.i >= S.queue.length) return renderEnd();
   const it = cur();
   S.hints = new Set(); S.tries = 0; S.answered = false; S.flipped = false;
-  $("#prompt").textContent = it.de;
+  if(REV()){ const k = wordSay(it); $("#prompt").innerHTML = esc(it.en) + (k ? ' <button class="btn speak" data-say="' + esc(k) + '">🔊</button>' : ""); }
+  else $("#prompt").textContent = it.de;
   $("#c-page").textContent = "S. " + it.p;
   $("#c-pos").textContent = POS[it.pos] || it.pos;
   $("#pos").textContent = (S.i+1) + " / " + S.queue.length;
@@ -304,15 +346,16 @@ const TOUCH = (() => { try{ return matchMedia("(hover: none) and (pointer: coars
 function focusInput(){ if(TOUCH) return; try{ $("#answer").focus({preventScroll:true}); }catch(e){} }
 
 function renderMC(it){
-  const same = ITEMS.filter(x => x.id !== it.id && x.pos === it.pos && x.en !== it.en);
-  const others = ITEMS.filter(x => x.id !== it.id && x.en !== it.en);
+  const F = REV() ? "de" : "en";
+  const same = ITEMS.filter(x => x.id !== it.id && x.pos === it.pos && x[F] !== it[F]);
+  const others = ITEMS.filter(x => x.id !== it.id && x[F] !== it[F]);
   const picks = [];
-  for(const x of shuffle(same.slice()).concat(shuffle(others.slice()))){ if(picks.length >= 3) break; if(!picks.some(p => p.en === x.en)) picks.push(x); }
+  for(const x of shuffle(same.slice()).concat(shuffle(others.slice()))){ if(picks.length >= 3) break; if(!picks.some(p => p[F] === x[F])) picks.push(x); }
   const opts = shuffle([it].concat(picks));
   const box = $("#mcArea"); box.innerHTML = "";
   opts.forEach(o => {
     const b = document.createElement("button");
-    b.textContent = o.en; b.dataset.ok = o.id === it.id ? "1" : "0";
+    b.textContent = o[F]; b.dataset.ok = o.id === it.id ? "1" : "0";
     b.addEventListener("click", () => {
       if(S.answered) return;
       const ok = b.dataset.ok === "1";
@@ -329,7 +372,7 @@ function showHint(kind){
   const it = cur(); S.hints.add(kind);
   const label = {hint:"Tipp", mnemo:"Eselsbrücke", letters:"Anfangsbuchstaben", ex:"Beispielsatz"}[kind];
   let body = kind === "hint" ? esc(it.hint) : kind === "mnemo" ? esc(it.mnemo)
-    : kind === "letters" ? '<span class="letters">' + esc(lettersOf(it)) + '</span>' : exHTML(it, false);
+    : kind === "letters" ? '<span class="letters">' + esc(lettersOf(it)) + '</span>' : exHTML(it, REV());
   const hb = $("#hintbox"); hb.hidden = false;
   hb.insertAdjacentHTML("beforeend", "<p><b>" + label + "</b>" + body + "</p>");
   document.querySelector('#hintBtns [data-hint="' + kind + '"]').disabled = true;
@@ -401,9 +444,9 @@ function check(){
   if(S.answered) return next();
   const inp = $("#answer"), v = inp.value;
   if(!v.trim()){ inp.classList.remove("shake"); void inp.offsetWidth; inp.classList.add("shake"); return; }
-  const it = cur(), how = judge(v, it);
+  const it = cur(), how = REV() ? judgeDE(v, it) : judge(v, it);
   if(how) return finish(true, v, how);
-  const n = norm(v), d = Math.min(...it.acc.map(a => lev(norm(a), n)));
+  const n = REV() ? deW(v).join(" ") : norm(v), d = Math.min(...(REV() ? deAlts(it).map(a => a.join(" ")) : it.acc.map(norm)).map(a => lev(a, n)));
   const near = (d === 1 && n.length >= 3) || (d === 2 && n.length >= 8);
   if(S.tries === 0){
     S.tries++;
@@ -465,7 +508,7 @@ function renderEnd(){ try{ if(window.Hub) Hub.report(S.points, S.max); }catch(e)
     + '<p style="margin:0"><b>' + grade + '</b> ' + right + ' von ' + ids.length + ' Wörtern beim ersten Versuch richtig, ' + S.points + ' von ' + S.max + ' Punkten.</p>';
   if(miss.length){
     h += '<h2 style="font-size:18px">Diese Wörter üben</h2><ul class="miss">'
-      + miss.map(id => '<li>' + esc(BYID[id].de) + ' → <b>' + esc(BYID[id].en) + '</b></li>').join("") + '</ul>';
+      + miss.map(id => '<li>' + esc(REV() ? BYID[id].en : BYID[id].de) + ' → <b>' + esc(REV() ? BYID[id].de : BYID[id].en) + '</b></li>').join("") + '</ul>';
   }
   h += '<div class="actions" style="justify-content:flex-start">'
     + (miss.length ? '<button class="btn signal" id="redoMiss">Fehler wiederholen</button>' : '')
@@ -525,6 +568,11 @@ function setMode(m){
 document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => { setMode(b.dataset.mode); if(S && S.i < S.queue.length && !S.answered) renderQ(); else if(!S || S.i >= S.queue.length) startRound(poolIds()); }));
 $("#set").addEventListener("change", e => { prefs.set = e.target.value; store.set(KEY + "-prefs", prefs); startRound(poolIds()); });
 $("#restart").addEventListener("click", () => startRound(poolIds()));
+$("#dirBtn").addEventListener("click", () => {
+  prefs.dir = REV() ? "de" : "rev"; store.set(KEY + "-prefs", prefs); setDirLabel();
+  if($("#accents")) $("#accents").hidden = REV() || $("#typeArea").hidden;
+  if(S && S.i < S.queue.length && !S.answered && !S.flipped) renderQ();
+});
 $("#checkBtn").addEventListener("click", check);
 $("#answer").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); check(); } });
 $("#skipBtn").addEventListener("click", () => finish(false, null, "reveal"));
@@ -548,6 +596,7 @@ document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () =>
 }));
 
 setMode(prefs.mode);
+setDirLabel();
 $("#set").value = prefs.set;
 startRound(poolIds());
 </script>

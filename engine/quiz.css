@@ -293,3 +293,5 @@ ul.miss{margin:0;padding-left:18px}
 /* French tests: reading text and word box */
 .read{margin-top:10px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font:400 15px/1.55 var(--f-body);text-align:left}
 .bank{margin:0 0 8px;padding:8px 12px;border:1.5px dashed var(--line);border-radius:8px;font-size:15px}
+
+.dir-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}

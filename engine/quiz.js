@@ -175,6 +175,7 @@ const app = document.querySelector(".wrap") || document.body.appendChild(Object.
 app.innerHTML =
   '<header><span class="eyebrow">' + esc(T.eyebrow || "") + "</span><h1>" + esc(T.title) + "</h1>" + (T.intro ? '<p class="small" style="margin:4px 0 0">' + T.intro + "</p>" : "") + "</header>" +
   '<p class="small" id="resumed" hidden style="margin:0">' + esc(L.resumed) + "</p>" +
+  '<div class="dir-bar" id="dirBar" hidden><button class="btn ghost" id="dirBtn" aria-label="Abfragerichtung tauschen"></button></div>' +
   '<div class="progress"><span id="pos"></span><div class="bar"><span id="barfill"></span></div><span id="pts"></span></div>' +
   '<article class="card" id="qcard"><div class="sign"><div class="meta"><span class="chip" id="c-part"></span></div><div class="prompt" id="prompt"></div></div>' +
   '<div class="edge" aria-hidden="true"></div><div class="body">' +
@@ -330,6 +331,39 @@ if (T.learn && T.learn.length) {
 }
 
 const QS = T.questions;
+// ---------- direction (Jan, 04.12.2026): language tests can be asked foreign → German ----------
+// Built from the vocab prompts "Wie heißt „…“ auf …?" and "Übersetze wie im Lernteil: „…“" (or q.rev = {prompt, accept, …}).
+// Speech stays on the foreign text only, never German.
+const LANGS = { pt: "Portugiesisch", en: "Englisch", fr: "Französisch", es: "Spanisch", it: "Italienisch" };
+const FOREIGN = T.langName || (T.speech && LANGS[T.speech.slice(0, 2)]) || "";
+function deForms(de) {   // "die Niere" → die Niere, Niere; alternatives split at , ; and " / "
+  const out = new Set();
+  String(de).split(/[,;]| \/ /).forEach(p => [p.replace(/\(([^)]*)-\)/g, "$1").replace(/\(([^)]*)\)/g, "$1"), p.replace(/\([^)]*\)/g, " ")].forEach(x => {
+    x = x.replace(/\s+/g, " ").trim(); if (!x) return;
+    out.add(x); out.add(x.replace(/^(der|die|das|den|dem|ein|eine|einen)\s+/i, ""));
+  }));
+  return [...out];
+}
+function revOf(q) {
+  if (q.rev) return Object.assign({}, q, q.rev);
+  if (!FOREIGN || q.type !== "text") return null;
+  const fx = q.say || q.accept[0], ph = "Deutsch eingeben …";
+  let m = q.prompt.match(/^Wie heißt „(.+)“ auf [^?]+\?$/);
+  if (m) return Object.assign({}, q, { prompt: "Was heißt „" + esc(q.accept[0]) + "“ auf Deutsch?" + sayBtn(fx), accept: deForms(m[1]), hint: "", say: fx, placeholder: ph });
+  m = q.prompt.match(/^Übersetze wie im Lernteil: „(.+)“$/);
+  if (m) return Object.assign({}, q, { type: "open", prompt: "Übersetze ins Deutsche: „" + esc(q.accept[0]) + "“" + sayBtn(fx), sample: "<b>" + m[1] + "</b>", hint: "", say: fx, placeholder: ph, openLabel: "Deine Übersetzung:" });
+  return null;
+}
+const REVQ = QS.map(revOf), HAS_REV = REVQ.some(Boolean);
+let DIR = store.get(KEY + ":dir", "de");
+function dirLabel() { $("#dirBtn").textContent = (DIR === "rev" ? FOREIGN + " → Deutsch" : "Deutsch → " + FOREIGN) + "  ⇄"; }
+if (HAS_REV) {
+  $("#dirBar").hidden = false; TEST_PARTS.push($("#dirBar")); dirLabel();
+  $("#dirBtn").addEventListener("click", () => {
+    DIR = DIR === "rev" ? "de" : "rev"; store.set(KEY + ":dir", DIR); dirLabel();
+    if (S && S.i < S.order.length && Q && !Q.answered) render();
+  });
+}
 $("#printPart").innerHTML = '<option value="">' + (T.ui === "en" ? "Whole test" : "Gesamter Test") + '</option>' + [...new Set(QS.map(q => q.part).filter(Boolean))].map(part => '<option value="' + esc(part) + '">' + esc(part) + '</option>').join("");
 let S, Q;
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -339,7 +373,7 @@ function newRun(order) {
 }
 const save = () => store.set(KEY + ":state", S);
 const ptsText = n => fmt(n) + " " + L.points;
-const cur = () => QS[S.order[S.i]];
+const cur = () => (DIR === "rev" && REVQ[S.order[S.i]]) || QS[S.order[S.i]];
 
 function render() {
   if (S.i >= S.order.length) return renderEnd();
@@ -366,7 +400,7 @@ function render() {
       ' autocomplete="off" autocorrect="off" placeholder="' + esc(q.placeholder || L.placeholder) + '" aria-label="Antwort">' + (q.unit ? '<span class="unit">' + esc(q.unit) + "</span>" : "") + "</div>";
     if (!TOUCH) try { $("#answer").focus({ preventScroll: true }); } catch (e) {}
   } else if (q.type === "table") A.innerHTML = tableHTML(q.table, true);
-  else if (q.type === "open") A.innerHTML = '<label class="small" for="answer">' + (T.ui === "en" ? "Optional: type your answer for readability" : "Optional: Antwort für bessere Lesbarkeit eintippen") + '</label><textarea id="answer" class="open-answer" placeholder="' + esc(q.placeholder || L.placeholder) + '"></textarea>';
+  else if (q.type === "open") A.innerHTML = '<label class="small" for="answer">' + (q.openLabel ? esc(q.openLabel) : T.ui === "en" ? "Optional: type your answer for readability" : "Optional: Antwort für bessere Lesbarkeit eintippen") + '</label><textarea id="answer" class="open-answer" placeholder="' + esc(q.placeholder || L.placeholder) + '"></textarea>';
   else if (q.type === "plot") renderPlot(q, A);
   restoreDraft(); prepareInk();
   mount();
@@ -633,8 +667,9 @@ window.addEventListener("resize", () => { if (!$("#qcard").hidden && !NOINK) siz
 $("#notes").addEventListener("input", e => { const data = store.get(KEY + ":notes", {}); data[inkId()] = e.target.value; store.set(KEY + ":notes", data); });
 function restoreDraft() {
   const q = cur(), el = $("#answer"); if (!el || !["text", "num", "open"].includes(q.type)) return;
-  el.value = store.get(KEY + ":drafts", {})[inkId()] || "";
-  el.addEventListener("input", () => { const data = store.get(KEY + ":drafts", {}); data[inkId()] = el.value; store.set(KEY + ":drafts", data); });
+  const dk = inkId() + (DIR === "rev" && REVQ[inkId()] ? "r" : "");   // own draft per direction
+  el.value = store.get(KEY + ":drafts", {})[dk] || "";
+  el.addEventListener("input", () => { const data = store.get(KEY + ":drafts", {}); data[dk] = el.value; store.set(KEY + ":drafts", data); });
 }
 
 // ---------- printable exam, separate key, and handwritten work ----------
