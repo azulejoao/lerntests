@@ -183,7 +183,8 @@ td.num{font-variant-numeric:tabular-nums;color:var(--muted)}
         <div class="hintbox" id="hintbox" hidden></div>
         <div class="fb" id="fb" hidden></div>
         <div class="actions">
-          <button class="btn ghost" id="skipBtn">Weiß ich nicht</button>
+          <button class="btn ghost" id="jumpBtn">Überspringen ▶</button>
+          <button class="btn" id="skipBtn">Lösung</button>
           <button class="btn signal" id="flipBtn" hidden>Umdrehen</button>
           <button class="btn" id="noBtn" hidden>Nicht gewusst</button>
           <button class="btn primary" id="yesBtn" hidden>Gewusst</button>
@@ -294,6 +295,7 @@ function renderQ(){
   $("#typeArea").hidden = m !== "type";
   $("#mcArea").hidden = m !== "mc";
   $("#skipBtn").hidden = m === "cards";
+  $("#jumpBtn").hidden = false;
   $("#flipBtn").hidden = m !== "cards";
   $("#yesBtn").hidden = $("#noBtn").hidden = true;
   $("#nextBtn").hidden = true;
@@ -456,7 +458,7 @@ function finish(ok, given, how){
     if(r < 2){ S.repeats[it.id] = r + 1; S.queue.splice(Math.min(S.queue.length, S.i + 4), 0, it.id); }
   }
   const fb = $("#fb"); fb.hidden = false; fb.className = "fb " + (ok ? "good" : "bad");
-  let head = ok ? (pts === 3 ? "Richtig! +3" : "Richtig! +" + pts) : "Leider falsch – das Wort kommt gleich nochmal.";
+  let head = ok ? (pts === 3 ? "Richtig! +3" : "Richtig! +" + pts) : how === "reveal" ? "Lösung – das Wort kommt gleich nochmal." : "Leider falsch – das Wort kommt gleich nochmal.";
   if(ok && how === "close") head += ' <span class="small">Der Sinn stimmt. Merk dir die genaue Form unten.</span>';
   if(ok && how === "typo") head += ' <span class="small">Fast richtig geschrieben. Achte auf die Schreibweise unten.</span>';
   if(ok && how === "accent") head += ' <span class="small">Richtig, aber achte auf die Akzente (siehe unten).</span>';
@@ -466,7 +468,7 @@ function finish(ok, given, how){
   fb.innerHTML = '<span class="verdict">' + head + '</span>' + solutionHTML(it);
   $("#hintBtns").hidden = true;
   if(prefs.mode === "type"){ $("#answer").disabled = true; $("#checkBtn").disabled = true; }
-  $("#skipBtn").hidden = true; $("#flipBtn").hidden = true; $("#yesBtn").hidden = $("#noBtn").hidden = true;
+  $("#skipBtn").hidden = true; $("#jumpBtn").hidden = true; $("#flipBtn").hidden = true; $("#yesBtn").hidden = $("#noBtn").hidden = true;
   $("#nextBtn").hidden = false;
   $("#pts").textContent = S.points + " Punkte";
   try{ $("#nextBtn").focus({preventScroll:true}); }catch(e){}
@@ -563,7 +565,9 @@ $("#set").addEventListener("change", e => { prefs.set = e.target.value; store.se
 $("#restart").addEventListener("click", () => startRound(poolIds()));
 $("#checkBtn").addEventListener("click", check);
 $("#answer").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); check(); } });
-$("#skipBtn").addEventListener("click", () => finish(false));
+$("#skipBtn").addEventListener("click", () => finish(false, null, "reveal"));
+// Skip: next word without answering, no points.
+$("#jumpBtn").addEventListener("click", () => next());
 $("#nextBtn").addEventListener("click", next);
 $("#flipBtn").addEventListener("click", flip);
 $("#yesBtn").addEventListener("click", () => { $("#fb").style.background = ""; finish(true); });

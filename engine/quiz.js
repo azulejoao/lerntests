@@ -15,7 +15,7 @@ const store = {
 const KEY = "quiz:" + T.key;
 // English interface for bilingual subjects (BiLi) and English tests: set ui: "en" in window.TEST.
 const EN = {
-  check: "Check", next: "Next", hint: "Hint", skip: "I don't know", pad: "Write or draw here · Apple Pencil / finger", clear: "Erase page", undo: "Undo", printBlank: "Blank test (PDF)", printKey: "Answer key (PDF)", printWork: "Print my work", selfYes: "My answer fits", selfNo: "Practise again",
+  check: "Check", next: "Next", hint: "Hint", skip: "Answer", jump: "Skip", skipped: "Skipped", doSkipped: "Do the skipped ones", notes: "Notes", notesPh: "Type your notes …", pad: "Write or draw here · Apple Pencil / finger", clear: "Erase page", undo: "Undo", printBlank: "Blank test (PDF)", printKey: "Answer key (PDF)", printWork: "Print my work", selfYes: "My answer fits", selfNo: "Practise again",
   points: "points", right: "Correct!", wrong: "Not quite.", again: "Not right yet. Try again.",
   againHint: "Not right yet. Look at the hint and try again.",
   tableAgain: "The red fields are not right yet. Correct them.",
@@ -30,7 +30,7 @@ const EN = {
   grades: ["Excellent!", "Very good!", "Well done!", "Keep practising, you can do it!", "Practice makes perfect. Try again with hints!"]
 };
 const L = Object.assign({
-  check: "Prüfen", next: "Weiter", hint: "Tipp", skip: "Weiß ich nicht", pad: "Direkt hier schreiben oder zeichnen · Apple Pencil / Finger", clear: "Seite leeren", undo: "Rückgängig", printBlank: "Leerer Test (PDF)", printKey: "Lösungsblatt (PDF)", printWork: "Meine Antworten drucken", selfYes: "Meine Antwort passt", selfNo: "Noch üben",
+  check: "Prüfen", next: "Weiter", hint: "Tipp", skip: "Lösung", jump: "Überspringen", skipped: "Übersprungen", doSkipped: "Übersprungene machen", notes: "Notizen", notesPh: "Hier Notizen tippen …", pad: "Direkt hier schreiben oder zeichnen · Apple Pencil / Finger", clear: "Seite leeren", undo: "Rückgängig", printBlank: "Leerer Test (PDF)", printKey: "Lösungsblatt (PDF)", printWork: "Meine Antworten drucken", selfYes: "Meine Antwort passt", selfNo: "Noch üben",
   points: "Punkte", right: "Richtig!", wrong: "Leider falsch.", again: "Noch nicht richtig. Versuch es nochmal.",
   againHint: "Noch nicht richtig. Schau dir den Tipp an und versuch es nochmal.",
   tableAgain: "Die roten Felder stimmen noch nicht. Verbessere sie.",
@@ -44,6 +44,8 @@ const L = Object.assign({
   words: "Vokabeln", phrases: "Redewendungen", dialog: "So klingt es im Gespräch", tapReveal: "Tippe eine verdeckte Zeile an, um sie zu sehen.",
   grades: ["Hervorragend!", "Sehr gut!", "Gut gemacht!", "Weiter üben, du schaffst das!", "Übung macht den Meister. Nochmal mit Tipps!"]
 }, T.ui === "en" ? EN : {}, T.labels || {});
+// Academy (areas sprachen, riwo) or ink: false: no Pencil/finger page, only a typed notes field per question.
+const NOINK = T.ink === false || (T.ink !== true && ["sprachen", "riwo"].includes((document.querySelector('meta[name="hub:area"]') || {}).content));
 const TOUCH = (() => { try { return matchMedia("(hover: none) and (pointer: coarse)").matches; } catch (e) { return false; } })();
 if (T.subject) document.body.dataset.subject = T.subject.toLowerCase();
 
@@ -178,8 +180,9 @@ app.innerHTML =
   '<div class="edge" aria-hidden="true"></div><div class="body">' +
   '<div class="figure" id="fig" hidden></div><div id="info" hidden></div><div id="area"></div>' +
   '<section class="pad" id="pad" aria-label="' + esc(L.pad) + '"><div class="pad-head"><span>✎ ' + esc(L.pad) + '</span><div><button class="btn ghost" type="button" id="padUndo">' + esc(L.undo) + '</button><button class="btn ghost" type="button" id="padClear">' + esc(L.clear) + '</button></div></div><canvas aria-label="' + esc(L.pad) + '"></canvas></section>' +
+  '<section class="notes" id="notesBox" hidden><label for="notes">✎ ' + esc(L.notes) + '</label><textarea id="notes" class="open-answer" placeholder="' + esc(L.notesPh) + '"></textarea></section>' +
   '<div class="hintbox" id="hintbox" hidden></div><div class="fb" id="fb" hidden></div>' +
-  '<div class="actions"><button class="btn" id="hintBtn">' + esc(L.hint) + '</button><button class="btn ghost" id="skipBtn">' + esc(L.skip) + "</button>" +
+  '<div class="actions"><button class="btn" id="hintBtn">' + esc(L.hint) + '</button><button class="btn ghost" id="jumpBtn">' + esc(L.jump) + ' ▶</button><button class="btn" id="skipBtn">' + esc(L.skip) + "</button>" +
   '<button class="btn primary" id="checkBtn">' + esc(L.check) + '</button><button class="btn primary" id="nextBtn" hidden>' + esc(L.next) + "</button></div>" +
   "</div></article>" +
   '<article class="card" id="endcard" hidden><div class="body end" id="endbody"></div></article>' +
@@ -354,7 +357,7 @@ function render() {
   $("#hintbox").hidden = true; $("#hintbox").innerHTML = "";
   $("#fb").hidden = true; $("#fb").className = "fb";
   $("#hintBtn").hidden = !q.hint; $("#hintBtn").disabled = false;
-  $("#skipBtn").hidden = false; $("#nextBtn").hidden = true;
+  $("#skipBtn").hidden = false; $("#jumpBtn").hidden = false; $("#nextBtn").hidden = true;
   $("#checkBtn").hidden = q.type === "mc";
   const A = $("#area"); A.innerHTML = "";
   if (q.type === "mc") renderMC(q, A);
@@ -437,7 +440,7 @@ function check() {
     $("#fb").hidden = false; $("#fb").className = "fb near";
     $("#fb").innerHTML = '<b>' + esc(L.solution) + ':</b><div>' + (q.sample || q.explain || '') + '</div>' + solveHTML(q) + '<div class="actions"><button class="btn primary" id="selfYes">' + esc(L.selfYes) + '</button><button class="btn" id="selfNo">' + esc(L.selfNo) + '</button></div>';
     $("#selfYes").onclick = () => finish(true); $("#selfNo").onclick = () => finish(false);
-    $("#checkBtn").hidden = true; $("#hintBtn").hidden = true; $("#skipBtn").hidden = true;
+    $("#checkBtn").hidden = true; $("#hintBtn").hidden = true; $("#skipBtn").hidden = true; $("#jumpBtn").hidden = true;
     return;
   }
   if (q.type === "num" || q.type === "text") {
@@ -480,16 +483,18 @@ function finish(ok, given, how) {
   if (!(qi in S.first)) { S.first[qi] = ok; S.max += 1; S.pts += pts; }
   if (!ok && (S.rep[qi] || 0) < 1) { S.rep[qi] = 1; S.order.splice(Math.min(S.order.length, S.i + 3), 0, qi); }
   save();
-  let head = ok ? L.right + " +" + fmt(pts) : L.wrong;
+  if (S.skip) delete S.skip[qi];
+  let head = ok ? L.right + " +" + fmt(pts) : how === "reveal" ? L.solution : L.wrong;
   let body = "";
-  if (q.type === "num") body += "<p><b>" + esc(L.solution) + ":</b> " + esc(q.show || fmt(q.answer) + (q.unit ? " " + q.unit : "")) + "</p>";
+  const solLbl = how === "reveal" ? "" : "<b>" + esc(L.solution) + ":</b> ";   // after the Lösung button the heading already says it
+  if (q.type === "num") body += "<p>" + solLbl + "<b>" + esc(q.show || fmt(q.answer) + (q.unit ? " " + q.unit : "")) + "</b></p>";
   if (q.type === "text") {
     if (soft) head += ' <span class="small">' + esc(how === "accent" ? L.accent : L.typo) + " <b>" + esc(q.accept[0]) + "</b></span>";
-    if (!ok) body += "<p><b>" + esc(L.solution) + ":</b> " + esc(q.accept[0]) + "</p>";
+    if (!ok) body += "<p>" + solLbl + "<b>" + esc(q.accept[0]) + "</b></p>";
     const sayText = q.say || (T.speech ? q.accept[0] : "");
     if (sayText && canSay(sayText)) body += '<p><button class="btn" data-say="' + esc(sayText) + '">' + esc(L.listen) + "</button></p>";
   }
-  if (q.type === "open" && q.sample) body += '<p><b>' + esc(L.solution) + ':</b> ' + q.sample + '</p>';
+  if (q.type === "open" && q.sample) body += '<p>' + solLbl + q.sample + '</p>';
   if (!ok && given) body += '<p class="small">' + esc(L.yours) + ": „" + esc(given) + "“</p>";
   if (q.type === "mc") document.querySelectorAll("#area .mc button").forEach(b => { b.disabled = true; if (+b.dataset.k === q.answer) b.classList.add("right"); });
   if (q.type === "table") tableCells(q).forEach(x => {
@@ -504,11 +509,13 @@ function finish(ok, given, how) {
   const fb = $("#fb"); fb.hidden = false; fb.className = "fb " + (ok ? "good" : "bad");
   fb.innerHTML = '<span class="verdict">' + head + "</span>" + body;
   mount();
-  $("#checkBtn").hidden = true; $("#hintBtn").hidden = true; $("#skipBtn").hidden = true; $("#nextBtn").hidden = false;
+  $("#checkBtn").hidden = true; $("#hintBtn").hidden = true; $("#skipBtn").hidden = true; $("#jumpBtn").hidden = true; $("#nextBtn").hidden = false;
   $("#pts").textContent = ptsText(S.pts);
   try { $("#nextBtn").focus({ preventScroll: true }); } catch (e) {}
 }
 function next() { S.i++; save(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+// Skip: go on to the next question without answering; no points, listed at the end.
+function jump() { const qi = S.order[S.i]; if (!(qi in S.first)) (S.skip ||= {})[qi] = 1; next(); }
 
 function showHint() {
   const q = cur(); if (!q.hint || Q.answered) return;
@@ -540,11 +547,15 @@ function renderEnd() {
     '<p style="margin:0"><b>' + esc(T.grades ? T.grades(pct) : grade) + "</b> " + right + " " + L.of + " " + ids.length + " " + L.ofFirst + ", " + fmt(S.pts) + " " + L.of + " " + ptsText(S.max) + ".</p>";
   if (T.checklist) h += checklistHTML(true);
   if (miss.length) h += "<h2>" + esc(L.practise) + '</h2><ul class="miss">' + miss.map(i => "<li>" + esc(strip(QS[i].prompt).slice(0, 110)) + "</li>").join("") + "</ul>";
+  const skipped = Object.keys(S.skip || {}).map(Number).filter(i => !(i in S.first));
+  if (skipped.length) h += "<h2>" + esc(L.skipped) + " (" + skipped.length + ')</h2><ul class="miss">' + skipped.map(i => "<li>" + esc(strip(QS[i].prompt).slice(0, 110)) + "</li>").join("") + "</ul>";
   h += '<div class="actions" style="justify-content:flex-start">' + (miss.length ? '<button class="btn signal" id="redoMiss">' + esc(L.redo) + "</button>" : "") +
+    (skipped.length ? '<button class="btn signal" id="doSkipped">' + esc(L.doSkipped) + "</button>" : "") +
     '<button class="btn primary" id="allAgain">' + esc(L.allAgain) + "</button></div>";
   $("#endbody").innerHTML = h;
   if (window.Hub) Hub.report(S.pts, S.max);
   if (miss.length) $("#redoMiss").addEventListener("click", () => newRun(miss));
+  if (skipped.length) $("#doSkipped").addEventListener("click", () => newRun(skipped));
   $("#allAgain").addEventListener("click", () => newRun());
 }
 
@@ -554,6 +565,11 @@ let ctx, activeStroke = null, activePointer = null, penUsed = false;
 const inkData = () => store.get(KEY + ":ink", {});
 const inkId = () => S.order[S.i];
 function prepareInk() {
+  if (NOINK) {
+    $("#pad").hidden = true; $("#notesBox").hidden = false;
+    $("#notes").value = store.get(KEY + ":notes", {})[inkId()] || "";
+    return;
+  }
   const grid = cur().paper || (/mathe|math/i.test(T.subject || "") || ["num", "table", "plot"].includes(cur().type) ? "grid" : "lines");
   $("#pad").dataset.paper = grid;
   cv.style.height = (cur().workHeight || (grid === "grid" ? 300 : cur().type === "open" ? 260 : 190)) + "px";
@@ -613,7 +629,8 @@ $("#padClear").addEventListener("click", e => {
   const data = inkData(); delete data[inkId()]; store.set(KEY + ":ink", data);
   delete e.currentTarget.dataset.armed; e.currentTarget.textContent = L.clear; redrawInk();
 });
-window.addEventListener("resize", () => { if (!$("#qcard").hidden) sizeInk(); });
+window.addEventListener("resize", () => { if (!$("#qcard").hidden && !NOINK) sizeInk(); });
+$("#notes").addEventListener("input", e => { const data = store.get(KEY + ":notes", {}); data[inkId()] = e.target.value; store.set(KEY + ":notes", data); });
 function restoreDraft() {
   const q = cur(), el = $("#answer"); if (!el || !["text", "num", "open"].includes(q.type)) return;
   el.value = store.get(KEY + ":drafts", {})[inkId()] || "";
@@ -638,7 +655,7 @@ function inkSVG(strokes) {
     strokes.map(stroke => '<path d="' + stroke.map((p, i) => (i ? "L" : "M") + Math.round(p[0] * 1000) + " " + Math.round(p[1] * 1000)).join(" ") + '" fill="none" stroke="#263a51" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>').join("") + "</svg>";
 }
 function printTest(mode) {
-  const ink = inkData(), drafts = store.get(KEY + ":drafts", {}), key = mode === "key", worked = mode === "work";
+  const ink = inkData(), drafts = store.get(KEY + ":drafts", {}), notes = store.get(KEY + ":notes", {}), key = mode === "key", worked = mode === "work";
   const part = $("#printPart").value;
   const items = QS.map((q,i) => [q,i]).filter(([q]) => !part || q.part === part);
   const en = T.ui === "en";
@@ -653,7 +670,7 @@ function printTest(mode) {
     if (!key && q.type === "mc") choices = '<div class="sheet-choices">' + q.options.map(o => '<div>◯ &nbsp;' + (typeof o === "string" ? o : (o.label || (o.fig ? graph(Object.assign({ small: true, w: 220, h: 170 }, o.fig)) : ""))) + '</div>').join("") + '</div>';
     if (!key && q.type === "table") choices = tableHTML(q.table, false);
     const writing = !key ? '<div class="sheet-space ' + grid + '" style="height:' + (q.printHeight || (grid === "grid" ? 115 : q.type === "open" ? 125 : 62)) + 'px">' + (worked ? inkSVG(ink[i]) : "") + '</div>' : "";
-    const typed = worked && drafts[i] ? '<p class="sheet-typed">' + esc(drafts[i]) + '</p>' : "";
+    const typed = (worked && drafts[i] ? '<p class="sheet-typed">' + esc(drafts[i]) + '</p>' : "") + (worked && notes[i] ? '<p class="sheet-typed">✎ ' + esc(notes[i]) + '</p>' : "");
     h += '<article class="sheet-question"><h2>' + (number + 1) + '. ' + q.prompt + '</h2>' + (q.sub ? '<p>' + q.sub + '</p>' : "") + fig + choices + typed + writing +
       (key ? '<div class="sheet-solution"><b>' + esc(L.solution) + ':</b> ' + printAnswer(q) + (q.explain && q.type !== "open" ? '<div class="sheet-explain">' + q.explain + '</div>' : "") + solveHTML(q, true, seen) + '</div>' : "") + '</article>';
   });
@@ -731,8 +748,9 @@ $("#nextBtn").addEventListener("click", next);
 $("#skipBtn").addEventListener("click", () => {
   const q = cur();
   if (q.type === "plot") drawUser({ ok: new Set([...Q.user.keys()].filter(k => q.points.some(([x, y]) => pkey(x, y) === k))), miss: q.points.filter(([x, y]) => !Q.user.has(pkey(x, y))), after: q.after });
-  finish(false);
+  finish(false, undefined, "reveal");
 });
+$("#jumpBtn").addEventListener("click", jump);
 $("#hintBtn").addEventListener("click", showHint);
 $("#restart").addEventListener("click", e => {
   const b = e.currentTarget;
@@ -742,7 +760,7 @@ $("#restart").addEventListener("click", e => {
 document.addEventListener("click", e => { const b = e.target.closest("[data-say]"); if (b) say(b.dataset.say); });
 document.addEventListener("keydown", e => {
   if (e.key !== "Enter" || !Q || $("#qcard").hidden) return;
-  if (e.target.closest && e.target.closest(".pad")) return;
+  if (e.target.closest && e.target.closest(".pad, .notes")) return;
   if (Q.answered) { if (document.activeElement !== $("#nextBtn")) { e.preventDefault(); next(); } return; }
   if (e.target.tagName === "INPUT") { e.preventDefault(); check(); }
 });
